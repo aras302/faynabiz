@@ -2,29 +2,31 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>FayNabız</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FayNabız v1.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#060913;--pn:#0d1323;--cd:#131c31;--bd:#1e2d4a;--tx:#f1f5f9;--dm:#94a3b8;--cy:#38bdf8;--gr:#10b981;--ye:#f59e0b;--rd:#ef4444;--pu:#a855f7}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--tx);width:100%;max-width:100vw;min-height:100vh;overflow-x:hidden}
-body{padding-top:env(safe-area-inset-top,0)}
 @keyframes bl{50%{opacity:.7}}
-#sos{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:calc(10px + env(safe-area-inset-top,0)) 12px 10px;font-weight:800;font-size:.84rem;align-items:center;justify-content:center;gap:12px;animation:bl .9s infinite}
+#sos{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:10px 12px;font-weight:800;font-size:.84rem;align-items:center;justify-content:center;gap:12px;animation:bl .9s infinite;box-shadow:0 4px 20px rgba(220,38,38,.6)}
 #sos button{background:#fff;color:#dc2626;border:0;font-weight:900;padding:6px 12px}
-#auth-gate{position:fixed;inset:0;z-index:9500;background:rgba(6,9,19,.97);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#auth-gate{position:fixed;inset:0;z-index:9500;background:rgba(6,9,19,.96);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 #auth-gate.hidden{display:none}
-.auth-card{width:100%;max-width:420px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.auth-card{width:100%;max-width:420px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .auth-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cd);padding:4px;border-radius:10px;border:1px solid var(--bd)}
 .auth-mode button{min-height:36px;border:0;background:transparent;color:var(--dm)}
 .auth-mode button.on{background:var(--cy);color:#060913;font-weight:800}
 .hd{background:var(--pn);border-bottom:1px solid var(--bd);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:38px;height:38px;border-radius:10px;flex-shrink:0}
-.ttl{font-size:1.05rem;font-weight:800}.sub{font-size:.72rem;color:var(--cy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
-.pill{display:flex;align-items:center;gap:6px;background:var(--cd);border:1px solid var(--bd);padding:5px 10px;border-radius:99px;font-size:.72rem;color:var(--dm);cursor:pointer}
-.pill.admin{border-color:var(--pu);color:#e9d5ff}.pill.bg-on{border-color:var(--gr);color:var(--tx)}
+.logo{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--cy),#818cf8);color:#060913;font-weight:900;display:flex;align-items:center;justify-content:center}
+.ttl{font-size:1.05rem;font-weight:800}.sub{font-size:.72rem;color:var(--cy)}
+.pill{display:flex;align-items:center;gap:6px;background:var(--cd);border:1px solid var(--bd);padding:5px 10px;border-radius:99px;font-size:.72rem;color:var(--dm);white-space:nowrap;cursor:pointer}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--gr)}
+.pill.bg-on{border-color:var(--gr);color:var(--tx)}
+.pill.warn{border-color:var(--ye);color:#fcd34d}
+.pill.admin{border-color:var(--pu);color:#e9d5ff}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--pn);border-bottom:1px solid var(--bd);padding:8px 12px;position:sticky;top:0;z-index:100}
 .tab{padding:6px 2px;font-size:.74rem;line-height:1.35}
 .tab.on{background:var(--cy);color:#060913;border-color:var(--cy);font-weight:800}
@@ -50,19 +52,20 @@ button{cursor:pointer;font-weight:600}button:active{transform:scale(.98)}
 .split,.two{display:flex;flex-direction:column;gap:14px}
 #map{height:360px;background:#04070f;position:relative;z-index:1}
 .leaflet-container input{min-height:0;width:auto;padding:0;background:none;border:0}
+.leaflet-tooltip{background:#0d1323;color:#f1f5f9;border-color:#1e2d4a;font-size:11px}
 #mi{padding:9px 12px;font-size:.75rem;color:var(--dm);background:var(--cd);border-top:1px solid var(--bd)}
-.list{max-height:390px;overflow-y:auto}
+.list{max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .q{padding:11px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:11px;cursor:pointer}.q.s{background:var(--cd)}
 .mb{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.96rem;border:1px solid}
 .mb small{font-size:.58rem;font-weight:600}
 .qi{flex:1;min-width:0}.qp{font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qm{font-size:.72rem;color:var(--dm);margin-top:3px;display:flex;justify-content:space-between;gap:6px}
-.src-tag{font-size:.64rem;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.14);color:var(--cy);border:1px solid rgba(56,189,248,.3);margin-left:6px}
+.src-tag{display:inline-block;font-size:.64rem;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.14);color:var(--cy);border:1px solid rgba(56,189,248,.3);margin-left:6px;vertical-align:middle}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.78rem}
 .kv span,.mt span,.res span{display:block;font-size:.69rem;color:var(--dm)}
 #wc{width:100%;height:135px;background:#04070f;border:1px solid var(--bd);border-radius:8px;display:block}
 .mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mt div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center}
+.mt div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center;min-width:0}
 .mt b{display:block;font-size:.88rem;color:var(--cy);margin-top:2px}
 .nt{padding:10px 12px;border-radius:8px;font-size:.78rem;line-height:1.4;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:var(--gr)}
 .nt.bad{background:rgba(239,68,68,.16);border-color:var(--rd);color:#fca5a5}
@@ -79,7 +82,8 @@ button{cursor:pointer;font-weight:600}button:active{transform:scale(.98)}
 .sw input{opacity:0;width:0;height:0;min-height:0}
 .sl{position:absolute;cursor:pointer;inset:0;background:#1e2d4a;border-radius:34px;transition:.25s}
 .sl:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s}
-.sw input:checked+.sl{background:var(--gr)}.sw input:checked+.sl:before{transform:translateX(22px)}
+.sw input:checked+.sl{background:var(--gr)}
+.sw input:checked+.sl:before{transform:translateX(22px)}
 .ck{display:flex;align-items:center;gap:10px;background:var(--cd);border:1px solid var(--bd);padding:10px 12px;border-radius:8px;font-size:.8rem;cursor:pointer}
 .ck input{width:18px;height:18px;min-height:18px;accent-color:var(--cy)}.ck.d span{text-decoration:line-through;color:#64748b}
 .logs{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
@@ -95,342 +99,929 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 .badge.no{background:rgba(239,68,68,.15);color:#fca5a5;border-color:var(--rd)}
 .badge.pu{background:rgba(168,85,247,.18);color:#e9d5ff;border-color:var(--pu)}
 .ct-item{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem}
-.ct-item a{color:var(--cy);border:1px solid var(--cy);border-radius:6px;padding:5px 8px;text-decoration:none;font-size:.72rem;font-weight:700}
 @media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}.split{display:grid;grid-template-columns:1.75fr 1fr;align-items:start}.two{display:grid;grid-template-columns:1fr 1fr;align-items:start}.fc{grid-template-columns:repeat(3,1fr)}#map{height:440px}}
+.ico{width:15px;height:15px;display:inline-block;vertical-align:-2.5px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-lg{width:19px;height:19px;display:block;margin:0 auto 2px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.logo svg{width:22px;height:22px;stroke:#060913;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.map-tools{display:flex;gap:6px;align-items:center}
+.map-tools button{min-height:26px;padding:2px 8px;font-size:.7rem;border-radius:6px}
+.stat-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-mini div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center}
+.stat-mini span{display:block;font-size:.66rem;color:var(--dm)}
+.stat-mini b{display:block;font-size:.86rem;color:var(--cy);margin-top:2px}
 </style>
 </head>
 <body>
-<div id="sos"><span id="sos-txt"></span><button onclick="stopAlarm()">🔇 SUSTUR</button></div>
 
+<div id="sos"><svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="sos-txt">ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!</span><button class="ico-btn" onclick="stopAlarm()"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> SUSTUR</button></div>
+
+<!-- Güvenli Giriş / Kayıt Ekranı -->
 <div id="auth-gate">
- <div class="auth-card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-   <div style="display:flex;align-items:center;gap:10px"><svg class="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="200" fill="#0d1323"/><polyline points="110,512 300,512 370,330 470,700 560,250 650,640 720,512 914,512" fill="none" stroke="#38bdf8" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="560" cy="250" r="30" fill="#ef4444"/></svg><div style="font-weight:800">FayNabız</div></div>
-   <button type="button" onclick="continueAsGuest()" style="min-height:32px;padding:4px 10px;font-size:.74rem">İzleyici ✕</button>
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
+        <div>
+          <div style="font-weight:800;font-size:1rem">FayNabız v1.0</div>
+          <div style="font-size:.72rem;color:var(--cy)">Yönetici: kab2416076@gmail.com</div>
+        </div>
+      </div>
+      <button type="button" class="ico-btn" onclick="continueAsGuest()" style="min-height:32px;padding:4px 10px;font-size:.74rem">İzleyici <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
+    <div class="auth-mode">
+      <button type="button" id="mode-login" class="on" onclick="setAuthMode('login')">Giriş Yap</button>
+      <button type="button" id="mode-reg" onclick="setAuthMode('register')">Kayıt Ol</button>
+    </div>
+
+    <div class="fg">
+      <label>Gmail / E-posta Adresi</label>
+      <input type="email" id="auth-email" placeholder="kab2416076@gmail.com">
+    </div>
+    <div class="fg">
+      <label>Şifre (en az 6 karakter)</label>
+      <input type="password" id="auth-pass" placeholder="••••••••">
+    </div>
+
+    <button type="button" class="pr" id="auth-submit-btn" onclick="submitEmailAuth()">Şifre ile Giriş Yap</button>
+    <button type="button" class="fb-btn ico-btn" onclick="signInWithGoogle()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.1c-.2 1.2-.9 2.2-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7.1z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.9.6-2 1-3.3 1-2.5 0-4.7-1.7-5.4-4H3.4v2.5c1.6 3.1 4.9 5.2 8.6 5.2z"/><path d="M6.6 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.7H3.4C2.7 9 2.3 10.5 2.3 12s.4 3 1.1 4.3l3.2-2.5z"/><path d="M12 6.2c1.4 0 2.7.5 3.7 1.4l2.8-2.8C16.8 3.2 14.6 2.5 12 2.5c-3.7 0-7 2.1-8.6 5.2l3.2 2.5c.7-2.3 2.9-4 5.4-4z"/></svg> Firebase Google Oturumu</button>
+    <button type="button" class="ok" onclick="continueAsGuest()">Herkese Açık İzleyici Olarak Devam Et</button>
+
+    <div id="auth-msg" class="nt pu" style="font-size:.74rem">Hesabın kayıtlıysa şifrenle <b>Giriş Yap</b>; ilk kez açıyorsan <b>Kayıt Ol</b> sekmesinden kendi şifreni sabitle. Başkaları şifreni bilmeden senin hesabına giremez.</div>
   </div>
-  <div class="auth-mode"><button type="button" id="mode-login" class="on" onclick="setAuthMode('login')">Giriş Yap</button><button type="button" id="mode-reg" onclick="setAuthMode('register')">Kayıt Ol</button></div>
-  <div class="fg"><label>E-posta</label><input type="email" id="auth-email" autocomplete="email" placeholder="ornek@gmail.com"></div>
-  <div class="fg"><label>Şifre (en az 6 karakter)</label><input type="password" id="auth-pass" autocomplete="current-password" placeholder="••••••••"></div>
-  <button type="button" class="pr" id="auth-submit-btn" onclick="submitEmailAuth()">Giriş Yap</button>
-  <button type="button" class="ok" onclick="continueAsGuest()">İzleyici Olarak Devam Et</button>
-  <div id="auth-msg" class="nt pu" style="font-size:.74rem">Hesap sunucuda doğrulanır. İlk kez geliyorsan <b>Kayıt Ol</b>; e-postana gelen bağlantıyı onayladıktan sonra giriş yap.</div>
- </div>
 </div>
 
 <header class="hd">
- <div class="brand"><svg class="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="200" fill="#0d1323"/><polyline points="110,512 300,512 370,330 470,700 560,250 650,640 720,512 914,512" fill="none" stroke="#38bdf8" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="560" cy="250" r="30" fill="#ef4444"/></svg>
- <div style="min-width:0"><div class="ttl">FayNabız</div><div class="sub" id="user-sub">İzleyici</div></div></div>
- <div class="pill" id="bg-pill" onclick="openAuthModal()"><span id="stx">İzleyici</span></div>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
+    <div style="min-width:0">
+      <div class="ttl">FayNabız v1.0</div>
+      <div class="sub" id="user-sub">Herkese Açık İzleyici</div>
+    </div>
+  </div>
+  <div class="pill" id="bg-pill" onclick="openAuthModal()"><i id="bg-dot"></i><span id="stx">İzleyici</span></div>
 </header>
 
 <nav class="tabs">
-<button class="tab on" data-t="t1" onclick="showTab('t1')">🌍<br>Depremler</button>
-<button class="tab" data-t="t2" onclick="showTab('t2')">🚨<br>Uyarı &amp; Bulut</button>
-<button class="tab" data-t="t3" onclick="showTab('t3')">📐<br>P-S &amp; Risk</button>
-<button class="tab" data-t="t4" onclick="showTab('t4')">⚙️<br>Ayarlar</button>
+<button class="tab on" data-t="t1" onclick="showTab('t1')"><svg class="ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Depremler</button>
+<button class="tab" data-t="t2" onclick="showTab('t2')"><svg class="ico-lg" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 21h14"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/></svg>Uyarı &amp; Bulut</button>
+<button class="tab" data-t="t3" onclick="showTab('t3')"><svg class="ico-lg" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>P-S &amp; Risk</button>
+<button class="tab" data-t="t4" onclick="showTab('t4')"><svg class="ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Hesap &amp; Ayar</button>
 </nav>
 
 <main>
 <section id="t1" class="sec on">
- <div class="kpis">
-  <div class="kpi"><div class="kl">Kayıt Sayısı</div><div class="kn" id="kc">0</div><div class="kt" id="ks">Yükleniyor...</div></div>
-  <div class="kpi r"><div class="kl">En Büyük</div><div class="kn" id="kmx" style="color:var(--rd)">-</div><div class="kt" id="kmp">-</div></div>
-  <div class="kpi y"><div class="kl">En Yakın Kayıt</div><div class="kn" id="knr" style="color:var(--ye)">-</div><div class="kt" id="knrp">-</div></div>
-  <div class="kpi g"><div class="kl">Referans Nokta</div><div class="kn" id="kr" style="color:var(--gr);font-size:1.05rem">Bandırma</div><div class="kt" id="krd">Seçili deprem: -</div></div>
- </div>
- <div class="alert-box">
+<div class="kpis">
+<div class="kpi"><div class="kl">Kayıt Sayısı</div><div class="kn" id="kc">0</div><div class="kt" id="ks">Yükleniyor...</div></div>
+<div class="kpi r"><div class="kl">En Büyük</div><div class="kn" id="kmx" style="color:var(--rd)">-</div><div class="kt" id="kmp">-</div></div>
+<div class="kpi y"><div class="kl">En Yakın Kayıt</div><div class="kn" id="knr" style="color:var(--ye)">-</div><div class="kt" id="knrp">-</div></div>
+<div class="kpi g"><div class="kl">Referans Nokta</div><div class="kn" id="kr" style="color:var(--gr);font-size:1.05rem">Bandırma</div><div class="kt" id="krd">Seçili deprem: -</div></div>
+</div>
+
+<div class="alert-box">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-   <div><div style="font-weight:800;font-size:.88rem;color:var(--cy)">🔔 Aktif İzleme &amp; Bulut Uyarı</div><div id="warn-sub" style="font-size:.74rem;color:var(--dm);margin-top:2px">Kapalı</div></div>
-   <label class="sw"><input type="checkbox" id="sw-main" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
+    <div>
+      <div style="font-weight:800;font-size:.88rem;color:var(--cy);display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Aktif İzleme &amp; Bulut Uyarı Dinleyici</div>
+      <div id="warn-sub" style="font-size:.74rem;color:var(--dm);margin-top:2px">Kapalı • Açıldığında yeni deprem kayıtlarını ve yetkili bulut alarmlarını dinler.</div>
+    </div>
+    <label class="sw"><input type="checkbox" id="sw-main" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
   </div>
   <div class="g2" style="margin-top:10px">
-   <div class="fg"><label>Büyüklük Eşiği</label><select id="al-mag" onchange="save()"><option value="2.5">2.5+</option><option value="3.0">3.0+</option><option value="3.5" selected>3.5+</option><option value="4.0">4.0+</option><option value="4.5">4.5+</option><option value="5.0">5.0+</option></select></div>
-   <div class="fg"><label>Mesafe</label><select id="al-dist" onchange="save()"><option value="100">100 km</option><option value="250" selected>250 km</option><option value="500">500 km</option><option value="9999">Tüm Bölge</option></select></div>
+    <div class="fg">
+      <label>Uyarı Büyüklük Eşiği</label>
+      <select id="al-mag" onchange="save()">
+        <option value="2.5">2.5+ (Hassas)</option>
+        <option value="3.0">3.0+ (Düşük-Orta)</option>
+        <option value="3.5" selected>3.5+ (Orta)</option>
+        <option value="4.0">4.0+ (Hissedilir)</option>
+        <option value="4.5">4.5+ (Güçlü)</option>
+        <option value="5.0">5.0+ (Yüksek)</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Etki Alanı Mesafesi</label>
+      <select id="al-dist" onchange="save()">
+        <option value="100">100 km Çevresi</option>
+        <option value="250" selected>250 km Çevresi</option>
+        <option value="500">500 km Çevresi</option>
+        <option value="9999">Tüm Bölge</option>
+      </select>
+    </div>
   </div>
- </div>
- <div class="card"><div class="cb" style="padding:10px"><div class="fil">
-  <input id="se" class="w" placeholder="İl, ilçe veya bölge ara..." oninput="applyF()">
-  <select id="rg" onchange="applyF()"><option value="all">Tüm Bölge</option><option value="marmara">Marmara &amp; KAF</option><option value="ege">Ege Graben</option><option value="dogu">Doğu Anadolu</option></select>
-  <select id="mg" onchange="applyF()"><option value="0">Tüm Büyüklükler</option><option value="2.5">2.5+</option><option value="3.5">3.5+</option><option value="4.5">4.5+</option></select>
-  <button class="pr" onclick="loadData(true)">↻ Güncelle</button><button onclick="dlCsv()">📥 CSV</button>
- </div></div></div>
- <div class="split">
-  <div class="card"><div class="ch"><span>Harita</span><span style="font-size:.7rem;color:var(--dm)"><b style="color:#ef4444">●</b>4.5+ <b style="color:#f97316">●</b>3.5+ <b style="color:#f59e0b">●</b>2.5+ <b style="color:#10b981">●</b>&lt;2.5 <b style="color:#ec4899">┅</b>Fay</span></div><div id="map"></div><div id="mi">Bir depreme dokunarak detayını görebilirsiniz.</div></div>
-  <div class="card"><div class="ch"><span>Son Depremler</span><span id="lc" style="color:var(--cy);font-size:.78rem">0 kayıt</span></div><div class="list" id="ql"></div></div>
- </div>
- <div class="card"><div class="ch"><span>Seçili Deprem</span><button style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="toRisk()">📐 Modele Gönder</button></div>
- <div class="cb"><div id="dt" style="font-weight:700;font-size:.9rem">Henüz deprem seçilmedi</div>
- <div class="kv"><div><span>Büyüklük</span><b id="d1">-</b></div><div><span>Derinlik</span><b id="d2">-</b></div><div><span>Referans Uzaklık</span><b id="d3">-</b></div><div><span>Teorik S-P (Sim.)</span><b id="d4">-</b></div></div></div></div>
+</div>
+
+<div class="card"><div class="cb" style="padding:10px"><div class="fil">
+<input id="se" class="w" placeholder="İl, ilçe veya bölge ara (örn: Balıkesir, Marmara, Aegean)..." oninput="applyF()">
+<select id="rg" onchange="applyF()"><option value="all">Tüm Bölge</option><option value="marmara">Marmara &amp; KAF</option><option value="ege">Ege Graben</option><option value="dogu">Doğu Anadolu</option></select>
+<select id="mg" onchange="applyF()"><option value="0">Tüm Büyüklükler</option><option value="2.5">2.5+</option><option value="3.5">3.5+</option><option value="4.5">4.5+</option></select>
+<button class="pr ico-btn" onclick="loadData(true)"><svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Güncelle</button><button class="ico-btn" onclick="dlCsv()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> CSV</button>
+</div></div></div>
+
+<div class="split">
+<div class="card"><div class="ch">
+  <span>Uydu Haritası</span>
+  <div class="map-tools">
+    <span style="font-size:.68rem;color:var(--dm);display:inline-flex;align-items:center;gap:5px">
+      <svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#ef4444"/></svg>4.5+
+      <svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#f97316"/></svg>3.5+
+      <svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#f59e0b"/></svg>2.5+
+      <svg width="8" height="8"><circle cx="4" cy="4" r="4" fill="#10b981"/></svg>&lt;2.5
+      <svg width="14" height="6"><line x1="0" y1="3" x2="14" y2="3" stroke="#ec4899" stroke-width="2" stroke-dasharray="3 2"/></svg>Fay
+    </span>
+    <button type="button" class="ico-btn" onclick="focusRefMap()" title="Referans Noktaya Odaklan"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg> Konum</button>
+    <button type="button" onclick="resetMapView()" title="Türkiye Geneli">TR</button>
+  </div>
+</div><div id="map"></div><div id="mi">Uydu görünümü aktif • Bir depreme dokunarak teorik S-P farkı ve mesafe detayını görebilirsiniz.</div></div>
+<div class="card"><div class="ch"><span>Son Deprem Kayıtları</span><span id="lc" style="color:var(--cy);font-size:.78rem">0 kayıt</span></div><div class="list" id="ql"></div></div>
+</div>
+
+<div class="card"><div class="ch"><span>Seçili Deprem Detayı</span><button class="ico-btn" style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="toRisk()"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg> Model Hesabına Gönder</button></div>
+<div class="cb"><div id="dt" style="font-weight:700;font-size:.9rem">Henüz deprem seçilmedi (listeden veya haritadan seçin)</div>
+<div class="kv"><div><span>Büyüklük</span><b id="d1">-</b></div><div><span>Derinlik</span><b id="d2">-</b></div><div><span>Referans Uzaklık</span><b id="d3">-</b></div><div><span>Teorik S - P Farkı (Sim.)</span><b id="d4">-</b></div><div><span>Sismik Enerji (E)</span><b id="d5">-</b></div><div><span>Odak Tipi</span><b id="d6">-</b></div></div></div></div>
 </section>
 
 <section id="t2" class="sec">
- <div class="two">
-  <div class="card"><div class="ch"><span>Bulut Alarm &amp; Notlar</span><span class="badge" id="fb-live-badge">İzleyici</span></div>
-   <div class="cb">
-    <div class="st" style="padding-top:0"><div><b>Otomatik Takip</b><span>Yeni depremleri ve yetkili bulut alarmlarını dinler</span></div><label class="sw"><input type="checkbox" id="sw-tab2" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label></div>
-    <div class="nt pu" id="fb-status-box"></div>
-    <div class="fg"><label>Bulut Notu</label><textarea id="cloud-note-input" rows="2" placeholder="Duyuru yaz..."></textarea></div>
-    <div class="g2"><button class="fb-btn" onclick="pushCloudAlert()">🔥 Acil Uyarı Gönder</button><button class="ok" onclick="saveCloudNote()">☁️ Notu Kaydet</button></div>
-    <div class="nt" id="cloud-note-view">Bulut Notu: Henüz kayıt yok.</div>
+<div class="two">
+<div class="card">
+  <div class="ch"><span>Bulut Alarm &amp; Bilgi Merkezi</span><span class="badge" id="fb-live-badge">Herkese Açık İzleyici</span></div>
+  <div class="cb">
+    <div class="st" style="padding-top:0">
+      <div><b>Otomatik Takip &amp; Bulut Dinleyici</b><span>Yeni depremleri ve yalnızca yetkili hesaptan gelen bulut alarmlarını dinler</span></div>
+      <label class="sw"><input type="checkbox" id="sw-tab2" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
+    </div>
+    <div class="nt pu" id="fb-status-box">Bulut uyarı yayını ve buluta bilgi yazma yalnızca <b>kab2416076@gmail.com</b> hesabına açıktır. Diğer kullanıcılar canlı verileri ve bulut notlarını izleyebilir.</div>
+    <div class="fg">
+      <label>Bulut Depolama Bilgi / Duyuru Notu (Firebase: faynabiz_v10/cloud_note)</label>
+      <textarea id="cloud-note-input" rows="2" placeholder="Bulut depolamaya kaydetmek istediğin bilgiyi veya duyuruyu yaz..."></textarea>
+    </div>
+    <div class="g2">
+      <button class="fb-btn ico-btn" id="btn-cloud-alert" onclick="pushCloudAlertTest()"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Buluta Acil Uyarı Gönder</button>
+      <button class="ok ico-btn" id="btn-cloud-sync" onclick="saveCloudInfoNote()"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Bilgiyi Buluta Koy</button>
+    </div>
+    <div class="nt" id="cloud-note-view">Bulut Bilgi Kaydı: Henüz kayıt yok.</div>
     <div class="logs" id="cloud-notes-history"></div>
-    <div class="g2"><button class="pr" onclick="testAlarm()">🔔 Yerel Alarm Testi</button><button class="dg" onclick="stopAlarm()">🔇 Sustur</button></div>
-   </div></div>
-  <div class="card"><div class="ch"><span>İvmeölçer Sismografı</span><span id="sb" style="font-size:.74rem;color:var(--dm)">Beklemede</span></div>
-   <div class="cb"><canvas id="wc"></canvas>
-    <div class="mt"><div><span>Net İvme</span><b id="va">0.00 m/s²</b></div><div><span>Mercalli</span><b id="vm">I</b></div><div><span>Durum</span><b id="vs">KAPALI</b></div></div>
-    <div class="nt" id="sn">Sensör bağlanınca yerçekimi filtrelenir; yalnızca hareket ölçülür.</div>
-    <div class="g2"><button class="ok" id="bs" onclick="toggleSensor()">📱 Sensörü Bağla</button><button class="dg" id="bt" onclick="startTest()">⚡ Sarsıntı Testi</button></div></div></div>
- </div>
- <div class="two">
-  <div class="card"><div class="ch"><span>Afet Çantası &amp; Acil Kişiler</span><span id="cp" style="font-size:.75rem;color:var(--cy)">0/5</span></div>
-   <div class="cb"><div id="cl" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="g2"><button class="ok" onclick="sendSafety('GÜVENDEYİM')">✅ Güvendeyim</button><button class="dg" onclick="sendSafety('YARDIM GEREKLİ')">🆘 Yardım İste</button></div>
-    <div class="g2"><input type="text" id="ec-name" placeholder="Yakın adı"><input type="tel" id="ec-phone" placeholder="Telefon"></div>
-    <button class="pr" onclick="addContact()">➕ Kişi Kaydet</button><div id="ec-list" style="display:flex;flex-direction:column;gap:6px"></div></div></div>
-  <div class="card"><div class="ch"><span>Olay Günlüğü</span><button style="min-height:28px;padding:3px 9px;font-size:.72rem" onclick="logs=[];rlog()">Temizle</button></div><div class="cb"><div class="logs" id="lg"></div></div></div>
- </div>
+    <div class="g2">
+      <button class="pr ico-btn" onclick="testBgNotification()"><svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Yerel Bildirim &amp; Alarm Testi</button>
+      <button class="dg ico-btn" onclick="stopAlarm()"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> Alarmı Sustur</button>
+    </div>
+  </div>
+</div>
+
+<div class="card"><div class="ch"><span>Canlı İvmeölçer Sismografı</span><span id="sb" style="font-size:.74rem;color:var(--dm)">Beklemede</span></div>
+<div class="cb"><canvas id="wc"></canvas>
+<div class="mt"><div><span>Net İvme</span><b id="va">0.00 m/s²</b></div><div><span>Mercalli</span><b id="vm">I (Hafif)</b></div><div><span>Durum</span><b id="vs">KAPALI</b></div></div>
+<div class="nt" id="sn">Sensörü bağlayınca yerçekimi filtrelenir; yalnızca cihaz hareketi ölçülür.</div>
+<div class="g2"><button class="ok ico-btn" id="bs" onclick="toggleSensor()"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Fiziksel Sensörü Bağla</button><button class="dg ico-btn" id="bt" onclick="startTest()"><svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Sarsıntı Testi</button></div></div></div>
+</div>
+
+<div class="two">
+<div class="card"><div class="ch"><span>Afet Çantası &amp; Acil İletişim</span><span id="cp" style="font-size:.75rem;color:var(--cy)">0/5</span></div>
+<div class="cb">
+  <div id="cl" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="g2" style="margin-top:4px">
+    <button class="ok ico-btn" onclick="sendSafetyStatus('GÜVENDEYİM')"><svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Güvendeyim Bildir</button>
+    <button class="dg ico-btn" onclick="sendSafetyStatus('YARDIM GEREKLİ')"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Yardım İste</button>
+  </div>
+  <div class="g2">
+    <input type="text" id="ec-name" placeholder="Yakın adı (örn: Anne)">
+    <input type="tel" id="ec-phone" placeholder="Telefon (05xx...)">
+  </div>
+  <button class="pr ico-btn" onclick="addEmergencyContact()"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Acil Kişi Kaydet</button>
+  <div id="ec-list" style="display:flex;flex-direction:column;gap:6px"></div>
+</div></div>
+
+<div class="card"><div class="ch"><span>Olay &amp; Güvenlik Günlüğü</span><button style="min-height:28px;padding:3px 9px;font-size:.72rem" onclick="logs=[];rlog()">Temizle</button></div><div class="cb"><div class="logs" id="lg"></div></div></div>
+</div>
 </section>
 
 <section id="t3" class="sec">
- <div class="two">
-  <div class="card"><div class="ch"><span>Teorik S-P &amp; PGA Modeli</span></div>
-   <div class="cb"><div class="g2">
-    <div class="fg"><label>Uzaklık (km)</label><input type="number" id="iD" value="65" min="1" max="1500" oninput="risk()"></div>
-    <div class="fg"><label>Büyüklük (Mw)</label><input type="number" id="iM" value="5.8" step="0.1" min="1" max="9.5" oninput="risk()"></div>
-    <div class="fg"><label>Zemin</label><select id="iS" onchange="risk()"><option value="1">ZA/ZB Kaya</option><option value="1.35" selected>ZC Sıkı Kum/Çakıl</option><option value="1.75">ZD/ZE Yumuşak</option></select></div>
-    <div class="fg"><label>Bina Dönemi</label><select id="iB" onchange="risk()"><option value="0.8">2018 sonrası</option><option value="1.15" selected>2000-2018</option><option value="1.6">1999 öncesi</option></select></div>
-   </div>
-   <div class="res"><div><span>Teorik S-P</span><b id="oT">-</b></div><div><span>Model PGA &amp; Etki</span><b id="oR">-</b></div></div>
-   <div class="nt wn">Gerçek zamanlı erken uyarı değildir; Vp=6.0, Vs=3.5 km/sn varsayımlı teorik simülasyondur.</div></div></div>
-  <div class="card"><div class="ch"><span>Büyüklük Dağılımı</span></div><div class="cb"><div id="db" style="display:flex;flex-direction:column;gap:10px"></div><div style="font-size:.74rem;color:var(--dm);padding-top:8px;border-top:1px solid var(--bd)">Büyüklükte +1.0 artış, enerjiyi yaklaşık <b>31.6 kat</b> büyütür.</div></div></div>
- </div>
- <div class="card"><div class="ch"><span>Uzaklığa Göre Teorik S-P</span></div><div class="cb"><div class="tw"><table><thead><tr><th>Mesafe</th><th>P</th><th>S</th><th>S-P</th></tr></thead><tbody id="pt"></tbody></table></div></div></div>
- <div class="card"><div class="ch"><span>Ana Fay Hatları (Şematik)</span></div><div class="cb"><div class="fc" id="fc"></div></div></div>
+<div class="two">
+<div class="card"><div class="ch"><span>Teorik S-P Farkı &amp; PGA Simülasyon Modeli</span><span style="font-size:.74rem;color:#818cf8">Model</span></div>
+<div class="cb"><div class="g2">
+<div class="fg"><label>Merkez Üssü Uzaklığı (km)</label><input type="number" id="iD" value="65" min="1" max="1500" oninput="risk()"></div>
+<div class="fg"><label>Büyüklük (Mw)</label><input type="number" id="iM" value="5.8" step="0.1" min="1" max="9.5" oninput="risk()"></div>
+<div class="fg"><label>Zemin Sınıfı</label><select id="iS" onchange="risk()"><option value="1">ZA/ZB - Kaya Zemin</option><option value="1.35" selected>ZC - Sıkı Kum/Çakıl</option><option value="1.75">ZD/ZE - Yumuşak Alüvyon</option></select></div>
+<div class="fg"><label>Bina Yapım Dönemi</label><select id="iB" onchange="risk()"><option value="0.8">2018 Sonrası</option><option value="1.15" selected>2000 - 2018 Arası</option><option value="1.6">1999 Öncesi</option></select></div>
+</div>
+<div class="res"><div><span>Teorik S - P Farkı</span><b id="oT">-</b></div><div><span>Model PGA &amp; Etki</span><b id="oR">-</b></div></div>
+<div class="nt wn">Bu değerler gerçek zamanlı istasyon P-dalgası erken uyarı verisi değildir; seçilen mesafe ve sismik hız katsayılarına (Vp=6.0, Vs=3.5 km/sn) dayalı teorik simülasyon hesabıdır.</div></div></div>
+<div class="card"><div class="ch"><span>Büyüklük Dağılımı</span><span style="font-size:.74rem;color:var(--dm)">Aktif Liste</span></div>
+<div class="cb"><div id="db" style="display:flex;flex-direction:column;gap:10px"></div><div style="font-size:.74rem;color:var(--dm);padding-top:8px;border-top:1px solid var(--bd)">Gutenberg-Richter enerji bağıntısına göre büyüklükte +1.0 artış, açığa çıkan enerjiyi yaklaşık <b>31.6 kat</b> büyütür.</div></div></div>
+</div>
+<div class="card"><div class="ch"><span>Uzaklığa Göre Teorik S-P Farkı (Vp=6.0, Vs=3.5 km/sn)</span></div><div class="cb"><div class="tw"><table><thead><tr><th>Mesafe</th><th>Teorik P</th><th>Teorik S</th><th>Teorik S - P</th></tr></thead><tbody id="pt"></tbody></table></div></div></div>
+<div class="card"><div class="ch"><span>Türkiye Ana Fay Hatları (Şematik)</span></div><div class="cb"><div class="fc" id="fc"></div></div></div>
 </section>
 
 <section id="t4" class="sec"><div class="two">
- <div class="card"><div class="ch"><span>Hesap &amp; Ayarlar</span><button style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="openAuthModal()">🔑 Giriş</button></div><div class="cb">
-  <div class="nt pu" id="acc-card-info"></div>
+<div class="card"><div class="ch"><span>Hesap, İzinler &amp; Genel Ayarlar</span><button class="ico-btn" style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="openAuthModal()"><svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> Giriş / Hesap</button></div><div class="cb">
+<div class="nt pu" id="acc-card-info">Aktif Hesap: Herkese Açık İzleyici • Yetkili Yönetici: kab2416076@gmail.com</div>
+<div class="g2">
+  <button onclick="openAuthModal()">Giriş / Kayıt Ekranı</button>
   <button class="dg" onclick="signOutUser()">Çıkış Yap</button>
-  <div class="st"><div><b>Bulut Yayın Yetkisi</b></div><span class="badge" id="p-admin">Yetkisiz</span></div>
-  <div class="st"><div><b>Bildirim İzni</b></div><span class="badge" id="p-notif">...</span></div>
-  <div class="st"><div><b>Konum İzni</b></div><span class="badge" id="p-geo">...</span></div>
-  <div class="st"><div><b>Hareket Sensörü</b></div><span class="badge" id="p-mot">...</span></div>
-  <div class="g2"><button onclick="askAllPerms()">İzinleri İste</button><button onclick="askGeo()">📍 Konumumu Bul</button></div>
-  <div class="st"><div><b>Referans Konum</b></div><select id="rc" onchange="save();setRef()" style="max-width:150px"></select></div>
-  <div class="st"><div><b>İvme Alarm Eşiği</b></div><select id="th" onchange="save()" style="max-width:150px"><option value="3.5">3.5 hassas</option><option value="6">6 orta</option><option value="8" selected>8 sert</option><option value="12">12 çok sert</option></select></div>
-  <div class="st"><div><b>Sesli Düdük</b></div><input type="checkbox" id="sd" checked onchange="save()" style="width:20px;height:20px;min-height:20px"></div>
-  <div class="g2"><button onclick="resetSet()">Varsayılan</button><button class="pr" onclick="loadData(true)">↻ Yenile</button></div></div></div>
- <div class="card"><div class="ch"><span>Sistem &amp; Atıflar</span></div><div class="cb" style="font-size:.8rem;color:var(--dm);line-height:1.5">
-  <p><b style="color:var(--tx)">Sürüm:</b> FayNabız 1.0</p>
-  <p><b style="color:var(--tx)">Sunucu:</b> Supabase</p>
-  <p><b style="color:var(--tx)">Veri:</b> USGS Earthquake API &amp; EMSC FDSN Event Service</p>
-  <p><b style="color:var(--tx)">Harita:</b> Leaflet • © Esri World Imagery</p>
-  <p>Bu uygulama resmi bir erken uyarı sistemi değildir; resmi bilgi için AFAD ve Kandilli'yi takip edin.</p></div></div>
+</div>
+<div class="nt wn" id="perm-banner">Bildirim, Konum ve Sensör izinlerini buradan kontrol edebilirsiniz.</div>
+<div class="st"><div><b>Bulut Yayın Yetkisi</b><span>Yalnızca kab2416076@gmail.com</span></div><span class="badge" id="p-admin">Yetkisiz</span></div>
+<div class="st"><div><b>Bildirim İzni</b><span>Uyarı ve FCM bildirimleri için</span></div><span class="badge" id="p-notif">Kontrol...</span></div>
+<div class="st"><div><b>Konum İzni</b><span>En yakın referans şehri seçmek için</span></div><span class="badge" id="p-geo">Kontrol...</span></div>
+<div class="st"><div><b>Hareket Sensörü (İvmeölçer)</b><span>Cihaz hareketi ölçüm izni</span></div><span class="badge" id="p-mot">Kontrol...</span></div>
+<div class="st"><div><b>Referans Konum</b><span>Uzaklıklar bu noktaya göre hesaplanır</span></div><select id="rc" onchange="save();setRef();syncUserStateToFirebase(false)" style="max-width:150px"></select></div>
+<div class="st"><div><b>İvme Alarm Eşiği (m/s²)</b><span>Fiziksel cihaz sallanma eşiği</span></div><select id="th" onchange="save()" style="max-width:150px"><option value="3.5">3.5 · hassas</option><option value="6">6 · orta</option><option value="8" selected>8 · sert sallama</option><option value="12">12 · çok sert</option></select></div>
+<div class="st"><div><b>Sesli Düdük (3.2 kHz)</b><span>Alarm anında akustik uyarı</span></div><input type="checkbox" id="sd" checked onchange="save()" style="width:20px;height:20px;min-height:20px;accent-color:var(--cy)"></div>
+<div class="g2"><button onclick="resetSet()">Varsayılana Dön</button><button class="pr" onclick="loadData(true)">↻ Verileri Yenile</button></div></div></div>
+
+<div class="card"><div class="ch"><span>Sistem Bilgisi, Önbellek &amp; Atıflar</span></div><div class="cb" style="font-size:.8rem;color:var(--dm);line-height:1.5">
+<p><b style="color:var(--tx)">Sürüm:</b> FayNabız v1.0 (Sismik İzleme Uygulaması)</p>
+<p><b style="color:var(--tx)">Özel Bulut Yetkilisi:</b> <code style="color:var(--cy)">kab2416076@gmail.com</code></p>
+<p><b style="color:var(--tx)">Bulut Depolama:</b> Firebase Realtime Database (<code style="color:var(--cy)">faynabiz-v10</code>)</p>
+<p><b style="color:var(--tx)">FCM Token:</b> <span id="fb-token-info" style="word-break:break-all;color:var(--cy)">Henüz oluşturulmadı</span></p>
+<p><b style="color:var(--tx)">Sismik Veri Kaynakları:</b> USGS Earthquake API (GeoJSON) &amp; EMSC FDSN Event Service</p></div></div>
 </div></section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const ADMIN_EMAIL='kab2416076@gmail.com';
-const SUPABASE_URL='https://xforkpxpvjujogselqyx.supabase.co';
-const SUPABASE_KEY='SUPABASE_ANON_PUBLIC_KEY'; // yalnızca anon/publishable key; service_role KOYMA
+const AUTHORIZED_ADMIN_EMAIL = 'kab2416076@gmail.com';
+
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDyy-kIMpYWU76Qc9lflruyAFBZpR8T_qM',
+  authDomain: 'faynabiz-v10.firebaseapp.com',
+  databaseURL: 'https://faynabiz-v10-default-rtdb.firebaseio.com',
+  projectId: 'faynabiz-v10',
+  storageBucket: 'faynabiz-v10.firebasestorage.app',
+  messagingSenderId: '418502942641',
+  appId: '1:418502942641:web:c525554141e0767fd72790',
+  vapidKey: 'BURAYA_VAPID_KEY'
+};
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
 const mc=m=>m>=4.5?'#ef4444':m>=3.5?'#f97316':m>=2.5?'#f59e0b':'#10b981';
 const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
-const CACHE_KEY='fn_cache',SET_KEY='fn_settings',CONTACTS_KEY='fn_contacts';
+
+const CACHE_KEY='faynabiz_v10_cache';
+const SET_KEY='faynabiz_v10_settings';
+const SESSION_KEY='faynabiz_v10_session';
+const USERS_DB_KEY='faynabiz_v10_users';
+const CLOUD_NOTE_LOCAL_KEY='faynabiz_v10_cloud_note';
+const CLOUD_LOG_LOCAL_KEY='faynabiz_v10_cloud_notes_log';
+const CONTACTS_KEY='faynabiz_v10_contacts';
+const DEVICE_ID=(()=>{try{let id=localStorage.getItem('da_dev_id');if(!id){id='dev_'+Math.random().toString(36).slice(2,10);localStorage.setItem('da_dev_id',id)}return id}catch(e){return 'dev_local'}})();
 
 const FAULTS=[
-{n:'Kuzey Anadolu Fayı (KAF)',len:1200,r:'Çok Yüksek',t:'Sağ yanal doğrultu atımlı',z:'Saros - Marmara - İzmit - Düzce - Bolu - Erzincan - Karlıova',p:[[[40.55,26.7],[40.8,27.6],[40.85,28.4],[40.8,29.2],[40.75,29.9],[40.7,30.4],[40.8,31.2],[40.8,32.2],[41,34],[40.6,36.9],[39.75,39.5],[39.3,41]]]},
-{n:'Doğu Anadolu Fayı (DAF)',len:580,r:'Çok Yüksek',t:'Sol yanal doğrultu atımlı',z:'Hatay - Pazarcık - Çelikhan - Sincik - Bingöl/Karlıova',p:[[[39.3,41],[38.9,40.5],[38.7,39.5],[38.4,38.9],[38,38],[37.5,37.3],[37.2,36.9],[36.6,36.4],[36.2,36.2]]]},
-{n:'Batı Anadolu Graben Sistemi',len:450,r:'Yüksek',t:'Normal faylar',z:'Edremit - Gediz - Küçük/Büyük Menderes - Gökova',p:[[[38.65,27.3],[38.6,28.3],[38.6,29.3]],[[37.85,27.2],[37.8,28.2],[37.75,29.2]]]}
+{n:'Kuzey Anadolu Fay Zonu (KAF)',len:1200,r:'Çok Yüksek',t:'Sağ yanal doğrultu atımlı',z:'Saros - Marmara - İzmit - Sapanca - Düzce - Bolu - Tosya - Niksar - Erzincan - Karlıova',p:[[[40.55,26.7],[40.8,27.6],[40.85,28.4],[40.8,29.2],[40.75,29.9],[40.7,30.4],[40.8,31.2],[40.8,32.2],[41,34],[40.6,36.9],[39.75,39.5],[39.3,41]]]},
+{n:'Doğu Anadolu Fay Zonu (DAF)',len:580,r:'Çok Yüksek',t:'Sol yanal doğrultu atımlı',z:'Hatay - Türkoğlu - Pazarcık - Gölbaşı - Çelikhan - Sincik - Pütürge - Bingöl/Karlıova',p:[[[39.3,41],[38.9,40.5],[38.7,39.5],[38.4,38.9],[38,38],[37.5,37.3],[37.2,36.9],[36.6,36.4],[36.2,36.2]]]},
+{n:'Batı Anadolu Graben Sistemi',len:450,r:'Yüksek',t:'Normal faylar ve graben blokları',z:'Edremit - Bakırçay - Gediz - Küçük Menderes - Büyük Menderes - Gökova',p:[[[38.65,27.3],[38.6,28.3],[38.6,29.3]],[[37.85,27.2],[37.8,28.2],[37.75,29.2]]]}
 ];
-const CITIES=[['Bandırma',40.352,27.976],['Balıkesir Merkez',39.648,27.882],['Erdek',40.398,27.796],['Gönen',40.106,27.652],['Bursa',40.188,29.061],['Çanakkale',40.155,26.414],['İstanbul',41.008,28.978],['Kocaeli (İzmit)',40.765,29.94],['Sakarya',40.756,30.378],['Düzce',40.843,31.156],['İzmir',38.423,27.142],['Manisa',38.619,27.428],['Aydın',37.856,27.841],['Muğla',37.215,28.363],['Kütahya',39.424,29.983],['Malatya',38.355,38.309],['Elazığ',38.681,39.226],['Kahramanmaraş',37.575,36.937],['Adıyaman',37.764,38.278],['Hatay (Antakya)',36.202,36.161],['Adana',37,35.321],['Ankara',39.933,32.859],['Erzincan',39.75,39.5],['Bingöl',38.885,40.498]];
-const DEMO=[
-{id:'d1',place:'Bandırma Körfezi / Balıkesir',mag:3.4,depth:9.2,lat:40.34,lon:27.92,time:Date.now()-36e5,src:'Yedek'},
-{id:'d2',place:'Kuşadası Körfezi / Ege',mag:4.1,depth:12.5,lat:37.82,lon:27.05,time:Date.now()-108e5,src:'Yedek'},
-{id:'d3',place:'Yeşilyurt / Malatya',mag:3.7,depth:7.4,lat:38.28,lon:38.12,time:Date.now()-216e5,src:'Yedek'}];
+const CITIES=[['Bandırma',40.352,27.976],['Balıkesir Merkez',39.648,27.882],['Erdek',40.398,27.796],['Gönen',40.106,27.652],['Bursa',40.188,29.061],['Çanakkale',40.155,26.414],['İstanbul',41.008,28.978],['Kocaeli (İzmit)',40.765,29.94],['Sakarya (Adapazarı)',40.756,30.378],['Düzce',40.843,31.156],['İzmir',38.423,27.142],['Manisa',38.619,27.428],['Aydın',37.856,27.841],['Muğla',37.215,28.363],['Kütahya',39.424,29.983],['Malatya',38.355,38.309],['Elazığ',38.681,39.226],['Kahramanmaraş',37.575,36.937],['Adıyaman',37.764,38.278],['Hatay (Antakya)',36.202,36.161],['Adana',37,35.321],['Ankara',39.933,32.859],['Erzincan',39.75,39.5],['Bingöl',38.885,40.498]];
+
+const FALLBACK_DEMO=[
+ {id:'demo_1',place:'Bandırma Körfezi / Balıkesir',mag:3.4,depth:9.2,lat:40.34,lon:27.92,time:Date.now()-36e5,src:'Yedek'},
+ {id:'demo_2',place:'Kuşadası Körfezi / Ege',mag:4.1,depth:12.5,lat:37.82,lon:27.05,time:Date.now()-108e5,src:'Yedek'},
+ {id:'demo_3',place:'Yeşilyurt / Malatya',mag:3.7,depth:7.4,lat:38.28,lon:38.12,time:Date.now()-216e5,src:'Yedek'},
+ {id:'demo_4',place:'Gölyaka / Düzce',mag:2.8,depth:11.0,lat:40.76,lon:31.02,time:Date.now()-324e5,src:'Yedek'},
+ {id:'demo_5',place:'Göksun / Kahramanmaraş',mag:4.6,depth:8.8,lat:38.02,lon:36.49,time:Date.now()-432e5,src:'Yedek'}
+];
 
 let all=[],fq=[],sel=null,ref={name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2]},thr=8,snd=true,logs=[],M=null,LY=null;
 let sOn=false,alarm=false,testing=false,armT=0,coolT=0,hits=[],seen=false,lock=null,beepT=null,ctx=null,osc=null,gn=null,grav=null,acc=0;
-let bgAlert=false,bgTimer=null,keepOsc=null,alertedIds=new Set(),firstBoot=true;
-let permState={geo:'unknown',mot:'unknown'};
-let authMode='login',currentUser=null,contacts=[],notes=[],sb=null,animRunning=false;
+let bgAlert=false,bgTimer=null,keepOsc=null,keepGain=null,swReg=null,alertedIds=new Set(),firstBoot=true;
+let permState={notif:'unknown',geo:'unknown',mot:'unknown'};
+let authMode='login',currentUser=null,contacts=[],cloudNotesList=[];
+let fbState={connected:false,db:null,auth:null,refFn:null,setFn:null,onValueFn:null,pushFn:null,lastAlertKey:null,fcmToken:''};
 const ARM=5000,smp=new Array(100).fill(0);
 
-const isAdminEmail=e=>(e||'').trim().toLowerCase()===ADMIN_EMAIL;
-const isAdminUser=()=>!!(currentUser&&currentUser.verified&&isAdminEmail(currentUser.email));
-const isValidEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((e||'').trim());
-const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
-function fetchTimeout(u,o={},ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+function getNativeBridge(){
+ if(window.AndroidAPI && typeof window.AndroidAPI.showNotification==='function')return window.AndroidAPI;
+ if(window.AndroidBridge && typeof window.AndroidBridge.showNotification==='function')return window.AndroidBridge;
+ return null;
+}
+function hasNativeBridge(){return !!getNativeBridge()}
+function fetchTimeout(url,opts={},ms=7000){
+ const ctrl=new AbortController();
+ const t=setTimeout(()=>ctrl.abort(),ms);
+ return fetch(url,{...opts,signal:ctrl.signal}).finally(()=>clearTimeout(t));
+}
+function isValidEmail(em){
+ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((em||'').trim());
+}
+function isAdminEmail(em){
+ return (em||'').trim().toLowerCase()===AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+}
+function isAdminUser(){
+ return isAdminEmail(currentUser&&currentUser.email);
+}
+function isFirebaseReady(){
+ const c=FIREBASE_CONFIG||{};
+ return !!(
+  c.apiKey && !c.apiKey.startsWith('BURAYA_') &&
+  c.projectId && !c.projectId.startsWith('BURAYA_') &&
+  c.appId && !c.appId.startsWith('BURAYA_')
+ );
+}
 
-/* ---------- Bildirim ---------- */
-async function notify(title,body){
- const ln=LN();
- if(ln){try{await ln.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body}]});return}catch(e){}}
- if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body})}catch(e){}}
+function hashPassSync(email,plain){
+ const str=email.trim().toLowerCase()+'::'+plain;
+ let h1=0x811c9dc5,h2=0x01000193;
+ for(let i=0;i<str.length;i++){
+  const ch=str.charCodeAt(i);
+  h1^=ch;h1=Math.imul(h1,0x01000193);
+  h2^=ch;h2=Math.imul(h2,0x85ebca6b);
+ }
+ return 'h_'+((h1>>>0).toString(16))+((h2>>>0).toString(16));
 }
-async function askNotif(){
- const ln=LN();
- if(ln){try{const r=await ln.requestPermissions();return r.display==='granted'}catch(e){return false}}
- if(!('Notification' in window))return false;
- if(Notification.permission==='granted')return true;
- if(Notification.permission==='denied')return false;
- try{return(await Notification.requestPermission())==='granted'}catch(e){return false}
+
+function getLocalUsersMap(){
+ try{return JSON.parse(localStorage.getItem(USERS_DB_KEY)||'{}')}catch(e){return {}}
 }
-function askGeo(){
- return new Promise(res=>{
-  if(!navigator.geolocation){permState.geo='denied';return res(false)}
-  navigator.geolocation.getCurrentPosition(p=>{permState.geo='granted';nearestCity(p.coords.latitude,p.coords.longitude);refreshPerms();res(true)},()=>{permState.geo='denied';refreshPerms();res(false)},{timeout:6000,maximumAge:60000});
- });
+function saveLocalUserRecord(email,passHash){
+ try{
+  const key=email.trim().toLowerCase();
+  const db=getLocalUsersMap();
+  db[key]={email:key,passHash,role:isAdminEmail(key)?'admin':'viewer',updatedAt:Date.now()};
+  localStorage.setItem(USERS_DB_KEY,JSON.stringify(db));
+ }catch(e){}
 }
-function nearestCity(lat,lon){
- let bi=0,bd=1e9;CITIES.forEach((c,i)=>{const d=hav(lat,lon,c[1],c[2]);if(d<bd){bd=d;bi=i}});
- $('rc').selectedIndex=bi;save();setRef();addLog('En yakın referans: '+CITIES[bi][0]+' ('+Math.round(bd)+' km)');
+
+async function saveUserProfileToCloud(uid,email,provider){
+ if(!fbState.connected||!fbState.db||!uid)return;
+ try{
+  const cleanEmail=email.trim().toLowerCase();
+  await fbState.setFn(fbState.refFn(fbState.db,'faynabiz_v10/users/'+uid),{
+   email:cleanEmail,
+   role:isAdminEmail(cleanEmail)?'admin':'viewer',
+   provider:provider||'firebase',
+   deviceId:DEVICE_ID,
+   refCity:ref.name,
+   lastLoginAt:Date.now()
+  });
+ }catch(e){}
 }
-async function askMotion(){
- const D=window.DeviceMotionEvent;
- if(D&&typeof D.requestPermission==='function'){try{permState.mot=await D.requestPermission()}catch(e){permState.mot='denied'}}
- else permState.mot=D?'granted':'denied';
+
+function enterMainMenu(userObj){
+ if(userObj){
+  currentUser=userObj;
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser))}catch(e){}
+ }
+ $('auth-gate').classList.add('hidden');
+ updateUserUI();
+ showTab('t1');
+ if(!all.length)loadData(true);
 }
-async function askAllPerms(){await askNotif();await askGeo();await askMotion();refreshPerms()}
-function setBadge(id,ok,txt){const el=$(id);if(!el)return;el.className='badge '+(ok===true?'ok':ok===false?'no':'');el.innerText=txt}
-function refreshPerms(){
- const nOk=LN()?null:('Notification' in window?(Notification.permission==='granted'?true:Notification.permission==='denied'?false:null):false);
- setBadge('p-notif',LN()?null:nOk,LN()?'Eklenti hazır':nOk===true?'Verildi':nOk===false?'Yok/Reddedildi':'İzin gerekli');
- setBadge('p-geo',permState.geo==='granted'?true:permState.geo==='denied'?false:null,permState.geo==='granted'?'Verildi':permState.geo==='denied'?'Reddedildi':'İzin gerekli');
- const D=window.DeviceMotionEvent;
- setBadge('p-mot',!D?false:permState.mot==='denied'?false:true,!D?'Sensör yok':permState.mot==='denied'?'Reddedildi':'Hazır');
+
+function setAuthMode(mode){
+ authMode=mode;
+ $('mode-login').classList.toggle('on',mode==='login');
+ $('mode-reg').classList.toggle('on',mode==='register');
+ $('auth-submit-btn').innerText=mode==='login'?'Şifre ile Giriş Yap':'Kayıt Ol ve Şifreyi Sabitle';
+}
+function openAuthModal(){
+ $('auth-gate').classList.remove('hidden');
+}
+function continueAsGuest(){
+ currentUser=null;
+ try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+ enterMainMenu(null);
+ addLog('Herkese açık izleyici modu aktif.');
+}
+function setAuthStatus(txt,cls='pu'){
+ const el=$('auth-msg');
+ if(el){el.className='nt '+cls;el.innerHTML=txt}
+}
+
+function updateUserUI(){
+ const admin=isAdminUser();
+ const email=(currentUser&&currentUser.email)||'';
+ if(email){
+  $('user-sub').innerText=`${email}${admin?' (YETKİLİ YÖNETİCİ)':' (Üye İzleyici)'}`;
+  $('stx').innerText=admin?'Yönetici':'Üye';
+  $('bg-pill').className='pill '+(admin?'admin':'bg-on');
+  $('acc-card-info').innerHTML=`Aktif Hesap: <b>${esc(email)}</b> • Yetki: <b>${admin?'Tam Bulut Yetkisi':'İzleyici'}</b>`;
+ }else{
+  $('user-sub').innerText='Herkese Açık İzleyici';
+  $('stx').innerText='İzleyici';
+  $('bg-pill').className='pill';
+  $('acc-card-info').innerHTML=`Aktif Hesap: <b>Herkese Açık İzleyici</b> • Yetkili Yönetici: <b>${esc(AUTHORIZED_ADMIN_EMAIL)}</b>`;
+ }
+ setBadge('p-admin',admin,admin?'Yetkili':'Yetkisiz');
+ $('fb-live-badge').className='badge '+(admin&&fbState.connected?'pu':'');
+ $('fb-live-badge').innerText=admin?(fbState.connected?'Yönetici Bulut Aktif':'Yetkili (Firebase Bekleniyor)'):'İzleyici Modu';
+ $('fb-status-box').className='nt '+(admin?'':'pu');
+ $('fb-status-box').innerHTML=admin
+  ? `Hoş geldin <b>${esc(email)}</b>. Buluta acil uyarı gönderme ve bulut depolamaya bilgi yazma yetkisi aktif.`
+  : `Bulut uyarı ve bulut depolamaya bilgi yazma yetkisi yalnızca <b>${esc(AUTHORIZED_ADMIN_EMAIL)}</b> hesabına aittir. Herkes canlı depremleri ve bulut notlarını izleyebilir.`;
+}
+
+async function submitEmailAuth(){
+ const email=($('auth-email').value||'').trim().toLowerCase();
+ const pass=($('auth-pass').value||'').trim();
+
+ if(!isValidEmail(email)){
+  setAuthStatus('Lütfen geçerli bir Gmail / e-posta adresi girin.','bad');
+  return;
+ }
+ if(!pass || pass.length<6){
+  setAuthStatus('Güvenlik için en az 6 karakterlik şifre girin.','bad');
+  return;
+ }
+
+ const usersDb=getLocalUsersMap();
+ const enteredHash=hashPassSync(email,pass);
+ const existing=usersDb[email];
+
+ if(authMode==='register'){
+  if(existing && existing.passHash){
+   if(existing.passHash===enteredHash){
+    enterMainMenu({email,uid:'u_'+enteredHash.slice(2,12),provider:'registered'});
+    addLog(`Kayıtlı hesap doğrulandı: ${email}`);
+    return;
+   }
+   setAuthStatus(`<b>${esc(email)}</b> zaten kayıtlı ve şifresi kilitli! Başkası bu e-postaya yeni şifre atayamaz; <b>Giriş Yap</b> sekmesinden gerçek şifreni gir.`,'bad');
+   return;
+  }
+
+  if(fbState.connected && fbState.auth){
+   try{
+    const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    const cred=await authMod.createUserWithEmailAndPassword(fbState.auth,email,pass);
+    saveLocalUserRecord(email,enteredHash);
+    await saveUserProfileToCloud(cred.user.uid,email,'firebase-email');
+    enterMainMenu({email,uid:cred.user.uid,provider:'firebase-email'});
+    addLog(`Firebase bulut kaydı oluşturuldu: ${email}`);
+    return;
+   }catch(err){
+    if(err&&err.code==='auth/email-already-in-use'){
+     setAuthStatus('Bu e-posta Firebase üzerinde zaten kayıtlı. <b>Giriş Yap</b> sekmesinden şifrenle girin.','wn');
+     return;
+    }
+   }
+  }
+
+  saveLocalUserRecord(email,enteredHash);
+  enterMainMenu({email,uid:'u_'+enteredHash.slice(2,12),provider:'local-locked'});
+  addLog(`Hesap şifresi kilitlendi ve kaydedildi: ${email}`);
+  return;
+ }
+
+ if(fbState.connected && fbState.auth){
+  try{
+   const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+   const cred=await authMod.signInWithEmailAndPassword(fbState.auth,email,pass);
+   saveLocalUserRecord(email,enteredHash);
+   await saveUserProfileToCloud(cred.user.uid,email,'firebase-email');
+   enterMainMenu({email,uid:cred.user.uid,provider:'firebase-email'});
+   addLog(`Firebase güvenli giriş başarılı: ${email}`);
+   return;
+  }catch(err){
+   if(!existing || !existing.passHash){
+    setAuthStatus(`<b>${esc(email)}</b> hesabı kayıtlı değil veya şifre hatalı. Önce <b>Kayıt Ol</b> sekmesinden kaydolun.`,'bad');
+    return;
+   }
+  }
+ }
+
+ if(!existing || !existing.passHash){
+  setAuthStatus(`<b>${esc(email)}</b> hesabı henüz kayıtlı değil! Önce <b>Kayıt Ol</b> sekmesinden kendi şifrenizi oluşturun.`,'bad');
+  addLog(`Kayıtsız giriş denemesi engellendi: ${email}`);
+  return;
+ }
+ if(existing.passHash!==enteredHash){
+  setAuthStatus(`<b>${esc(email)}</b> için hatalı şifre! Başkaları bu hesaba giremez.`,'bad');
+  addLog(`Hatalı şifre denemesi engellendi: ${email}`);
+  return;
+ }
+
+ enterMainMenu({email,uid:'u_'+enteredHash.slice(2,12),provider:'local-verified'});
+ addLog(`Şifreli giriş doğrulandı: ${email}`);
+}
+
+async function signInWithGoogle(){
+ if(!fbState.connected || !fbState.auth){
+  setAuthStatus('Güvenli Google OAuth için önce e-posta ve şifrenizi girip <b>Kayıt Ol / Giriş Yap</b> kullanın; şifresiz rastgele giriş kapalıdır.','wn');
+  return;
+ }
+ try{
+  const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const provider=new authMod.GoogleAuthProvider();
+  const cred=await authMod.signInWithPopup(fbState.auth,provider);
+  const uEmail=(cred.user.email||'').toLowerCase();
+  await saveUserProfileToCloud(cred.user.uid,uEmail,'google-oauth');
+  enterMainMenu({email:uEmail,uid:cred.user.uid,provider:'google'});
+  addLog(`Google OAuth ile giriş başarılı: ${uEmail}`);
+ }catch(err){
+  setAuthStatus('Google girişi iptal edildi veya başarısız: '+(err?.message||err),'bad');
+ }
+}
+
+function signOutUser(){
+ currentUser=null;
+ try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+ updateUserUI();
+ openAuthModal();
+ addLog('Oturum kapatıldı; herkese açık izleyici moduna dönüldü.');
+}
+
+function restoreSession(){
+ try{
+  const raw=localStorage.getItem(SESSION_KEY);
+  if(raw){
+   currentUser=JSON.parse(raw);
+   if(currentUser&&currentUser.email){
+    $('auth-gate').classList.add('hidden');
+   }
+  }
+ }catch(e){}
  updateUserUI();
 }
 
-/* ---------- Hesap (Supabase Auth) ---------- */
-function setAuthMode(m){authMode=m;$('mode-login').classList.toggle('on',m==='login');$('mode-reg').classList.toggle('on',m==='register');$('auth-submit-btn').innerText=m==='login'?'Giriş Yap':'Kayıt Ol'}
-function openAuthModal(){$('auth-gate').classList.remove('hidden')}
-function setAuthStatus(t,c='pu'){const e=$('auth-msg');e.className='nt '+c;e.innerHTML=t}
-function userFrom(u){return u?{email:(u.email||'').toLowerCase(),uid:u.id,verified:!!u.email_confirmed_at}:null}
-function enterApp(u){
- currentUser=u;$('auth-gate').classList.add('hidden');updateUserUI();
- if(!all.length)loadData(true);
- if(u&&sb)sb.from('profiles').upsert({uid:u.uid,email:u.email,role:isAdminEmail(u.email)?'admin':'viewer',ref_city:ref.name,last_login:Date.now()}).then(()=>{});
-}
-function continueAsGuest(){currentUser=null;enterApp(null);addLog('İzleyici modu.')}
-async function submitEmailAuth(){
- const email=($('auth-email').value||'').trim().toLowerCase(),pass=$('auth-pass').value||'';
- if(!isValidEmail(email))return setAuthStatus('Geçerli bir e-posta girin.','bad');
- if(pass.length<6)return setAuthStatus('Şifre en az 6 karakter olmalı.','bad');
- if(!sb)return setAuthStatus('Sunucu ayarlı değil veya bağlantı yok. İzleyici olarak devam edebilirsiniz.','wn');
- try{
-  if(authMode==='register'){
-   const r=await sb.auth.signUp({email,password:pass});if(r.error)throw r.error;
-   if(!r.data.session)return setAuthStatus('Kayıt oluşturuldu. E-postandaki bağlantıyı onayla, sonra <b>Giriş Yap</b>.','pu');
-   enterApp(userFrom(r.data.user));
+function renderCloudNoteView(noteObj,listArr){
+ const el=$('cloud-note-view');
+ if(el){
+  if(!noteObj||!noteObj.text){
+   el.innerText='Bulut Bilgi Kaydı: Henüz kayıt yok.';
   }else{
-   const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;
-   enterApp(userFrom(r.data.user));addLog('Giriş: '+email);
+   el.innerHTML=`<b>Bulut Bilgi Kaydı:</b> ${esc(noteObj.text)} <span style="color:var(--dm);font-size:.7rem">(${esc(noteObj.by||'Yönetici')} • ${hm(noteObj.ts||Date.now())})</span>`;
   }
- }catch(e){setAuthStatus('Hata: '+esc(e.message||e),'bad')}
-}
-async function signOutUser(){try{sb&&await sb.auth.signOut()}catch(e){}currentUser=null;updateUserUI();openAuthModal();addLog('Oturum kapatıldı.')}
-function updateUserUI(){
- const admin=isAdminUser(),email=currentUser&&currentUser.email||'';
- $('user-sub').innerText=email?email+(admin?' (Yönetici)':''):'İzleyici';
- $('stx').innerText=admin?'Yönetici':email?'Üye':'İzleyici';
- $('bg-pill').className='pill'+(admin?' admin':email?' bg-on':'');
- $('acc-card-info').innerHTML='Hesap: <b>'+esc(email||'İzleyici')+'</b> • Yetki: <b>'+(admin?'Bulut yayın':'İzleyici')+'</b>';
- setBadge('p-admin',admin,admin?'Yetkili':'Yetkisiz');
- $('fb-live-badge').className='badge'+(admin?' pu':'');$('fb-live-badge').innerText=admin?'Yönetici':'İzleyici';
- $('fb-status-box').innerHTML=admin?'Buluta uyarı ve not yazma yetkin aktif.':'Uyarı ve not yazma yalnızca yönetici hesabına açıktır; herkes izleyebilir.';
+ }
+ const hBox=$('cloud-notes-history');
+ if(hBox){
+  const arr=Array.isArray(listArr)?listArr.slice().reverse().slice(0,8):[];
+  hBox.innerHTML=arr.length
+   ? arr.map(item=>`<div class="le"><span>${esc(item.text)}</span><span>${hm(item.ts||Date.now())}</span></div>`).join('')
+   : '<div class="le"><span>Bulut not geçmişi boş.</span><span>-</span></div>';
+ }
 }
 
-/* ---------- Bulut (Supabase) ---------- */
-function renderNotes(){
- const last=notes[notes.length-1];
- $('cloud-note-view').innerHTML=last?'<b>Bulut Notu:</b> '+esc(last.text)+' <span style="color:var(--dm);font-size:.7rem">('+hm(last.ts)+')</span>':'Bulut Notu: Henüz kayıt yok.';
- const a=notes.slice().reverse().slice(0,8);
- $('cloud-notes-history').innerHTML=a.length?a.map(n=>'<div class="le"><span>'+esc(n.text)+'</span><span>'+hm(n.ts)+'</span></div>').join(''):'<div class="le"><span>Geçmiş boş.</span><span>-</span></div>';
-}
-async function saveCloudNote(){
+async function saveCloudInfoNote(){
  const txt=($('cloud-note-input').value||'').trim();
- if(!txt)return addLog('Önce bir metin girin.');
- if(!isAdminUser()){openAuthModal();return setAuthStatus('Bulut notu için yönetici girişi (onaylı e-posta) gerekir.','bad')}
- const {error}=await sb.from('cloud_notes').insert({text:txt,by:currentUser.email,ts:Date.now()});
- if(error)return addLog('Yazma hatası: '+error.message);
- $('cloud-note-input').value='';addLog('Not buluta kaydedildi.');
-}
-async function pushCloudAlert(){
- if(!isAdminUser()){openAuthModal();return setAuthStatus('Uyarı göndermek için yönetici girişi gerekir.','bad')}
- const {error}=await sb.from('live_alerts').insert({ts:Date.now(),sender_email:currentUser.email,city:ref.name,message:ref.name+' bölgesinden yetkili acil uyarı! Çök - Kapan - Tutun!'});
- addLog(error?'Uyarı gönderilemedi: '+error.message:'Bulut uyarısı yayınlandı.');
-}
-async function initBackend(){
- try{notes=JSON.parse(localStorage.getItem('fn_notes')||'[]')}catch(e){}renderNotes();
- if(!window.supabase||SUPABASE_KEY.includes('SUPABASE_ANON')){addLog('Supabase anahtarı girilmedi (çevrimdışı mod).');return}
- sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){currentUser=null;updateUserUI()}});
- const {data:{session}}=await sb.auth.getSession();
- if(session&&session.user)enterApp(userFrom(session.user));
- const r=await sb.from('cloud_notes').select('*').order('ts',{ascending:false}).limit(25);
- if(r.data&&r.data.length){notes=r.data.slice().reverse();renderNotes()}
- const t0=Date.now();
- sb.channel('fn-live')
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'cloud_notes'},p=>{notes.push(p.new);try{localStorage.setItem('fn_notes',JSON.stringify(notes.slice(-25)))}catch(e){}renderNotes()})
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_alerts'},p=>{
-    const v=p.new;if(!v||v.ts<t0-5000)return;
-    if(!isAdminEmail(v.sender_email))return addLog('Yetkisiz kaynaklı alarm engellendi.');
-    const txt='[BULUT UYARI] '+(v.message||'Acil uyarı!');notify('🚨 FayNabız',txt);trigger('BULUT',txt)})
-  .subscribe();
- addLog('Supabase bağlantısı aktif.');
+ if(!txt){
+  addLog('Buluta yazmak için önce bir bilgi/duyuru metni girin.');
+  return;
+ }
+ if(!isAdminUser()){
+  addLog(`ENGEL: Bulut depolamaya bilgi yazma yalnızca ${AUTHORIZED_ADMIN_EMAIL} hesabına açıktır.`);
+  openAuthModal();
+  setAuthStatus(`Bulut depolamaya bilgi yazmak için <b>${AUTHORIZED_ADMIN_EMAIL}</b> şifrenle giriş yapmalısın.`,'bad');
+  return;
+ }
+ const payload={text:txt,by:currentUser.email,ts:Date.now()};
+ cloudNotesList.push(payload);
+ try{
+  localStorage.setItem(CLOUD_NOTE_LOCAL_KEY,JSON.stringify(payload));
+  localStorage.setItem(CLOUD_LOG_LOCAL_KEY,JSON.stringify(cloudNotesList.slice(-25)));
+ }catch(e){}
+ renderCloudNoteView(payload,cloudNotesList);
+ $('cloud-note-input').value='';
+
+ if(fbState.connected && fbState.db){
+  try{
+   await fbState.setFn(fbState.refFn(fbState.db,'faynabiz_v10/cloud_note'),payload);
+   if(fbState.pushFn){
+    await fbState.setFn(fbState.pushFn(fbState.refFn(fbState.db,'faynabiz_v10/cloud_notes_log')),payload);
+   }
+   addLog('Bilgi Firebase bulut depolamaya ve geçmişine kaydedildi.');
+  }catch(e){
+   addLog('Bulut yazma hatası (yerel kopya alındı): '+(e?.message||e));
+  }
+ }else{
+  addLog('Bilgi yerel/bulut önbelleğine kaydedildi.');
+ }
 }
 
-/* ---------- Acil kişiler ---------- */
-function loadContacts(){try{contacts=JSON.parse(localStorage.getItem(CONTACTS_KEY)||'[]')}catch(e){contacts=[]}renderContacts()}
-function saveContacts(){try{localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts))}catch(e){}}
-function addContact(){
- const name=($('ec-name').value||'').trim(),phone=($('ec-phone').value||'').trim().replace(/[^\d+]/g,'');
- if(!name||!phone)return addLog('Ad ve telefon girin.');
- contacts.push({id:Date.now(),name,phone});saveContacts();$('ec-name').value='';$('ec-phone').value='';renderContacts();addLog('Acil kişi eklendi: '+name);
+async function initFirebaseBackend(){
+ try{
+  const savedLocal=JSON.parse(localStorage.getItem(CLOUD_NOTE_LOCAL_KEY)||'null');
+  const savedHist=JSON.parse(localStorage.getItem(CLOUD_LOG_LOCAL_KEY)||'[]');
+  if(Array.isArray(savedHist))cloudNotesList=savedHist;
+  renderCloudNoteView(savedLocal,cloudNotesList);
+ }catch(e){}
+
+ if(!isFirebaseReady()){
+  fbState.connected=false;
+  updateUserUI();
+  return;
+ }
+ try{
+  const appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const dbMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+  const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const app=appMod.initializeApp({
+   apiKey:FIREBASE_CONFIG.apiKey,
+   authDomain:FIREBASE_CONFIG.authDomain||(FIREBASE_CONFIG.projectId+'.firebaseapp.com'),
+   databaseURL:FIREBASE_CONFIG.databaseURL||`https://${FIREBASE_CONFIG.projectId}-default-rtdb.firebaseio.com`,
+   projectId:FIREBASE_CONFIG.projectId,
+   storageBucket:FIREBASE_CONFIG.storageBucket||(FIREBASE_CONFIG.projectId+'.firebasestorage.app'),
+   messagingSenderId:FIREBASE_CONFIG.messagingSenderId,
+   appId:FIREBASE_CONFIG.appId
+  },'faynabiz_v10_app');
+
+  fbState.db=dbMod.getDatabase(app);
+  fbState.auth=authMod.getAuth(app);
+  fbState.refFn=dbMod.ref;
+  fbState.setFn=dbMod.set;
+  fbState.onValueFn=dbMod.onValue;
+  fbState.pushFn=dbMod.push;
+  fbState.connected=true;
+
+  dbMod.onValue(dbMod.ref(fbState.db,'faynabiz_v10/cloud_note'),snap=>{
+   const val=snap.val();
+   if(val&&val.text){
+    renderCloudNoteView(val,cloudNotesList);
+    try{localStorage.setItem(CLOUD_NOTE_LOCAL_KEY,JSON.stringify(val))}catch(e){}
+   }
+  });
+
+  dbMod.onValue(dbMod.ref(fbState.db,'faynabiz_v10/cloud_notes_log'),snap=>{
+   const raw=snap.val();
+   if(raw && typeof raw==='object'){
+    cloudNotesList=Object.values(raw).filter(x=>x&&x.text);
+    try{localStorage.setItem(CLOUD_LOG_LOCAL_KEY,JSON.stringify(cloudNotesList.slice(-25)))}catch(e){}
+    const latest=cloudNotesList.length?cloudNotesList[cloudNotesList.length-1]:null;
+    renderCloudNoteView(latest,cloudNotesList);
+   }
+  });
+
+  let initialAlertSnapshot=true;
+  const alertRef=dbMod.ref(fbState.db,'faynabiz_v10/live_alert');
+  dbMod.onValue(alertRef,snap=>{
+   const val=snap.val();
+   if(!val||!val.ts)return;
+   if(initialAlertSnapshot){initialAlertSnapshot=false;fbState.lastAlertKey=val.ts;return}
+   if(val.ts===fbState.lastAlertKey)return;
+   if(!isAdminEmail(val.senderEmail)){
+    addLog('Yetkisiz kaynaklı bulut alarm engellendi.');
+    return;
+   }
+   fbState.lastAlertKey=val.ts;
+   const txt=`[YETKİLİ BULUT UYARI] ${val.message||'Acil sismik uyarı!'}`;
+   sendSystemNotification('FayNabız Acil Uyarı',txt);
+   trigger('BULUT',txt);
+  });
+
+  updateUserUI();
+  addLog('Firebase bulut bağlantısı aktif: '+FIREBASE_CONFIG.projectId);
+ }catch(err){
+  fbState.connected=false;
+  updateUserUI();
+ }
 }
-function removeContact(id){contacts=contacts.filter(c=>c.id!==id);saveContacts();renderContacts()}
-function smsTo(phone,tag){location.href='sms:'+phone+'?body='+encodeURIComponent('FayNabız ('+tag+'): Referans konumum '+ref.name+'.')}
+
+async function pushCloudAlertTest(){
+ if(!isAdminUser()){
+  addLog(`ENGEL: Buluta acil uyarı gönderme yalnızca ${AUTHORIZED_ADMIN_EMAIL} hesabına özeldir.`);
+  openAuthModal();
+  setAuthStatus(`Buluta alarm göndermek için <b>${AUTHORIZED_ADMIN_EMAIL}</b> şifrenle giriş yapmalısın.`,'bad');
+  return;
+ }
+ if(!fbState.connected||!fbState.db){
+  addLog('Firebase bulut bağlantısı bekleniyor; yerel uyarı testi çalışıyor.');
+  testBgNotification();
+  return;
+ }
+ try{
+  await fbState.setFn(fbState.refFn(fbState.db,'faynabiz_v10/live_alert'),{
+   ts:Date.now(),
+   senderEmail:currentUser.email,
+   city:ref.name,
+   message:`${ref.name} bölgesinden yetkili acil sismik uyarı yayınlandı! Çök - Kapan - Tutun!`
+  });
+  addLog('Yetkili bulut acil uyarısı yayınlandı.');
+ }catch(e){
+  addLog('Bulut uyarı gönderim hatası: '+(e?.message||e));
+ }
+}
+
+async function syncUserStateToFirebase(manual=false){
+ if(!isAdminUser()){
+  if(manual)addLog(`Bulut eşitleme yalnızca ${AUTHORIZED_ADMIN_EMAIL} hesabına açıktır.`);
+  return;
+ }
+ if(!fbState.connected||!fbState.db)return;
+ try{
+  const checks=[...document.querySelectorAll('#cl input')].map(i=>i.checked);
+  await fbState.setFn(fbState.refFn(fbState.db,'faynabiz_v10/admin_state'),{
+   email:currentUser.email,
+   refCity:ref.name,
+   lat:ref.lat,
+   lon:ref.lon,
+   checklist:checks,
+   fcmToken:fbState.fcmToken||null,
+   updatedAt:Date.now()
+  });
+  if(manual)addLog('Yönetici verileri Firebase buluta eşitlendi.');
+ }catch(e){
+  if(manual)addLog('Bulut eşitleme hatası: '+(e?.message||e));
+ }
+}
+
+function loadContacts(){
+ try{contacts=JSON.parse(localStorage.getItem(CONTACTS_KEY)||'[]')}catch(e){contacts=[]}
+ renderContacts();
+}
+function addEmergencyContact(){
+ const name=($('ec-name').value||'').trim();
+ const phone=($('ec-phone').value||'').trim().replace(/\s+/g,'');
+ if(!name||!phone){addLog('Acil kişi için ad ve telefon girin.');return}
+ contacts.push({id:Date.now(),name,phone});
+ try{localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts))}catch(e){}
+ $('ec-name').value='';$('ec-phone').value='';
+ renderContacts();
+ addLog(`Acil kişi eklendi: ${name} (${phone})`);
+}
+function removeContact(id){
+ contacts=contacts.filter(c=>c.id!==id);
+ try{localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts))}catch(e){}
+ renderContacts();
+}
+function sendContactSms(phone,statusTag){
+ const msg=encodeURIComponent(`FayNabız Durum (${statusTag}): Konum referansım ${ref.name}.`);
+ window.location.href=`sms:${encodeURIComponent(phone)}?body=${msg}`;
+}
 function renderContacts(){
- const b=$('ec-list');
- if(!contacts.length){b.innerHTML='<div style="font-size:.74rem;color:var(--dm)">Kayıtlı acil kişi yok.</div>';return}
- b.innerHTML=contacts.map(c=>'<div class="ct-item"><div><b>'+esc(c.name)+'</b><div style="color:var(--dm);font-size:.72rem">'+esc(c.phone)+'</div></div><div style="display:flex;gap:6px"><a href="tel:'+esc(c.phone)+'">Ara</a><button type="button" class="ok" data-sms="'+c.id+'" style="min-height:28px;padding:4px 8px;font-size:.72rem">SMS</button><button type="button" class="dg" data-del="'+c.id+'" style="min-height:28px;padding:4px 8px;font-size:.72rem">✕</button></div></div>').join('');
-}
-$('ec-list').addEventListener('click',e=>{
- const s=e.target.closest('[data-sms]'),d=e.target.closest('[data-del]');
- if(s){const c=contacts.find(x=>x.id==s.dataset.sms);if(c)smsTo(c.phone,'GÜVENDEYİM')}
- if(d)removeContact(+d.dataset.del);
-});
-function sendSafety(t){
- addLog('Durum: '+((currentUser&&currentUser.email)||'İzleyici')+' → '+t+' ('+ref.name+')');
- if(contacts.length)smsTo(contacts[0].phone,t);else addLog('SMS için önce acil kişi ekleyin.');
+ const box=$('ec-list');
+ if(!box)return;
+ if(!contacts.length){
+  box.innerHTML='<div style="font-size:.74rem;color:var(--dm)">Henüz kayıtlı acil kişi yok.</div>';
+  return;
+ }
+ box.innerHTML=contacts.map(c=>`<div class="ct-item"><div><b>${esc(c.name)}</b><div style="color:var(--dm);font-size:.72rem">${esc(c.phone)}</div></div><div style="display:flex;gap:6px"><a href="tel:${encodeURIComponent(c.phone)}" style="background:rgba(56,189,248,.16);color:var(--cy);border:1px solid var(--cy);border-radius:6px;padding:5px 8px;text-decoration:none;font-size:.72rem;font-weight:700">Ara</a><button type="button" onclick="sendContactSms('${esc(c.phone)}','GÜVENDEYİM')" style="min-height:28px;padding:4px 8px;font-size:.72rem" class="ok">SMS</button><button type="button" onclick="removeContact(${c.id})" style="min-height:28px;padding:4px 8px;font-size:.72rem" class="dg ico-btn"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>`).join('');
 }
 
-/* ---------- Önbellek ---------- */
-function saveCache(l,s){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items:l.slice(0,250),src:s,savedAt:Date.now()}))}catch(e){}}
-function loadCache(){try{const p=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(p&&Array.isArray(p.items)&&p.items.length)return p}catch(e){}return null}
+async function sendSafetyStatus(statusText){
+ const who=(currentUser&&currentUser.email)||'Herkese Açık İzleyici';
+ addLog(`Durum kaydı: ${who} -> ${statusText} (${ref.name})`);
+ if(contacts.length){
+  const first=contacts[0];
+  sendContactSms(first.phone,statusText);
+ }
+}
 
-/* ---------- Sekmeler / ayarlar ---------- */
+function saveCache(list,srcLabel){
+ try{localStorage.setItem(CACHE_KEY,JSON.stringify({items:list.slice(0,250),src:srcLabel,savedAt:Date.now()}))}catch(e){}
+}
+function loadCache(){
+ try{
+  const raw=localStorage.getItem(CACHE_KEY);
+  if(!raw)return null;
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed.items)&&parsed.items.length>0)return parsed;
+ }catch(e){}
+ return null;
+}
+
+function setBadge(id,ok,txt){
+ const el=$(id);if(!el)return;
+ el.className='badge '+(ok===true?'ok':ok===false?'no':'');
+ el.innerText=txt;
+}
+async function refreshPermissionBadges(){
+ let nOk=false,nTxt='İzin Gerekli';
+ if(hasNativeBridge()||('Notification' in window && Notification.permission==='granted')){nOk=true;nTxt='İzin Verildi'}
+ else if('Notification' in window && Notification.permission==='denied'){nOk=false;nTxt='Reddedildi'}
+ else if(!('Notification' in window)){nTxt='Desteklenmiyor'}
+ setBadge('p-notif',nOk,nTxt);
+
+ let gOk=null,gTxt='İzin Gerekli';
+ if(navigator.permissions && navigator.permissions.query){
+  try{
+   const st=await navigator.permissions.query({name:'geolocation'});
+   if(st.state==='granted'){gOk=true;gTxt='İzin Verildi'}
+   else if(st.state==='denied'){gOk=false;gTxt='Reddedildi'}
+   st.onchange=()=>refreshPermissionBadges();
+  }catch(e){}
+ }
+ if(permState.geo==='granted'){gOk=true;gTxt='İzin Verildi'}
+ else if(permState.geo==='denied'){gOk=false;gTxt='Reddedildi'}
+ setBadge('p-geo',gOk,gTxt);
+
+ let mOk=null,mTxt='Hazır';
+ const D=window.DeviceMotionEvent;
+ if(D && typeof D.requestPermission==='function'){
+  if(permState.mot==='granted'){mOk=true;mTxt='İzin Verildi'}
+  else if(permState.mot==='denied'){mOk=false;mTxt='Reddedildi'}
+  else{mOk=false;mTxt='İzin Gerekli'}
+ }else if(D){mOk=true;mTxt='Destekli'}
+ else{mTxt='Sensör Yok'}
+ setBadge('p-mot',mOk,mTxt);
+ updateUserUI();
+}
+
+function selectNearestCity(lat,lon){
+ let bestIdx=0,bestD=Infinity;
+ CITIES.forEach((c,i)=>{
+  const d=hav(lat,lon,c[1],c[2]);
+  if(d<bestD){bestD=d;bestIdx=i}
+ });
+ $('rc').selectedIndex=bestIdx;
+ save();setRef();syncUserStateToFirebase(false);
+ addLog(`Konum ile en yakın referans seçildi: ${CITIES[bestIdx][0]} (${Math.round(bestD)} km)`);
+}
+function askGeoPromise(){
+ return new Promise(resolve=>{
+  if(!('geolocation' in navigator)){permState.geo='denied';resolve(false);return}
+  navigator.geolocation.getCurrentPosition(
+   pos=>{permState.geo='granted';selectNearestCity(pos.coords.latitude,pos.coords.longitude);resolve(true)},
+   ()=>{permState.geo='denied';resolve(false)},
+   {enableHighAccuracy:false,timeout:5000,maximumAge:60000}
+  );
+ });
+}
+async function askNotifPromise(){
+ if(hasNativeBridge())return true;
+ if(!('Notification' in window)){permState.notif='denied';return false}
+ if(Notification.permission==='granted'){permState.notif='granted';return true}
+ if(Notification.permission==='denied'){permState.notif='denied';return false}
+ try{const res=await Notification.requestPermission();permState.notif=res;return res==='granted'}
+ catch(e){permState.notif='denied';return false}
+}
+
+async function initSW(){
+ if(hasNativeBridge())return;
+ if(!('serviceWorker' in navigator))return;
+ if(location.protocol!=='https:' && location.hostname!=='localhost')return;
+ try{
+  const swCode=`
+   self.addEventListener('install',e=>self.skipWaiting());
+   self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+   self.addEventListener('notificationclick',e=>{
+    e.notification.close();
+    e.waitUntil(clients.matchAll({type:'window'}).then(cs=>cs.length?cs[0].focus():clients.openWindow('/')));
+   });
+  `;
+  swReg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode],{type:'application/javascript'})));
+ }catch(e){}
+}
+
+function sendSystemNotification(title,body){
+ const bridge=getNativeBridge();
+ if(bridge){
+  try{bridge.showNotification(title,body);return}catch(e){}
+ }
+ if(!('Notification' in window) || Notification.permission!=='granted')return;
+ const opts={body,tag:'faynabiz-alert',renotify:true,requireInteraction:true,vibrate:[500,200,500,200,500]};
+ if(swReg && swReg.showNotification){
+  swReg.showNotification(title,opts).catch(()=>new Notification(title,opts));
+ }else{
+  try{new Notification(title,opts)}catch(e){}
+ }
+}
+
+function syncSwitches(val){['sw-main','sw-tab2'].forEach(id=>{if($(id))$(id).checked=val})}
+
+async function toggleBgAlert(enable){
+ bgAlert=enable;syncSwitches(enable);save();
+ if(enable){
+  audio();startKeepAliveAudio();wake();
+  if('Notification' in window && Notification.permission!=='granted' && !hasNativeBridge()){
+   await askNotifPromise();await refreshPermissionBadges();
+  }
+  const alMag=$('al-mag').value,alDist=$('al-dist').value==='9999'?'Tüm Bölge':$('al-dist').value+' km';
+  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${alDist}) yeni kayıtlar ve yetkili bulut alarmları dinleniyor.`;
+  addLog(`Aktif izleme açıldı (Eşik: ${alMag}+)`);
+  clearInterval(bgTimer);
+  bgTimer=setInterval(()=>loadData(false),15000);
+  loadData(false);
+ }else{
+  clearInterval(bgTimer);bgTimer=null;stopKeepAliveAudio();
+  if(!sOn)unwake();
+  $('warn-sub').innerText='Kapalı • Açıldığında yeni deprem kayıtlarını ve yetkili bulut alarmlarını dinler.';
+  addLog('Aktif izleme kapatıldı.');
+ }
+}
+
+function startKeepAliveAudio(){
+ try{audio();if(keepOsc)return;keepOsc=ctx.createOscillator();keepGain=ctx.createGain();keepOsc.frequency.value=1;keepGain.gain.value=0.0001;keepOsc.connect(keepGain);keepGain.connect(ctx.destination);keepOsc.start()}catch(e){}
+}
+function stopKeepAliveAudio(){
+ if(keepOsc){try{keepOsc.stop();keepOsc.disconnect();keepGain.disconnect()}catch(e){}keepOsc=null;keepGain=null}
+}
+
+function testBgNotification(){
+ audio();
+ const msgTxt='TEST UYARISI (Yerel): Seçili referans noktası çevresinde 4.2 büyüklüğünde deprem simülasyonu! Çök - Kapan - Tutun!';
+ sendSystemNotification('FayNabız v1.0 Yerel Test',msgTxt);
+ trigger('4.2 (TEST)',msgTxt);
+}
+
 function showTab(id){
+ $('auth-gate').classList.add('hidden');
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
- if(id==='t4')refreshPerms();
+ if(id==='t4')refreshPermissionBadges();
  setTimeout(()=>{M&&M.invalidateSize();sizeWave();if(id==='t2')startAnim()},40);
 }
-try{history.pushState({a:1},'');addEventListener('popstate',()=>{history.pushState({a:1},'');if(!$('auth-gate').classList.contains('hidden'))return;showTab('t1')})}catch(e){}
-function syncSw(v){['sw-main','sw-tab2'].forEach(i=>$(i).checked=v)}
+try{history.pushState({app:'faynabiz'},'');addEventListener('popstate',()=>{history.pushState({app:'faynabiz'},'');showTab('t1')})}catch(e){}
+
 function save(){
  thr=parseFloat($('th').value)||8;snd=$('sd').checked;
- try{localStorage.setItem(SET_KEY,JSON.stringify({city:$('rc').selectedIndex,thr,snd,bgAlert,alMag:$('al-mag').value,alDist:$('al-dist').value}))}catch(e){}
- if(bgAlert)warnTxt();
+ const alMag=$('al-mag').value,alDist=$('al-dist').value;
+ try{localStorage.setItem(SET_KEY,JSON.stringify({city:$('rc').selectedIndex,thr,snd,bgAlert,alMag,alDist}))}catch(e){}
+ if(bgAlert){
+  const dTxt=alDist==='9999'?'Tüm Bölge':alDist+' km';
+  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${dTxt}) yeni kayıtlar ve yetkili bulut alarmları dinleniyor.`;
+ }
 }
-function warnTxt(){const d=$('al-dist').value;$('warn-sub').innerHTML='<b style="color:var(--gr)">AKTİF:</b> '+$('al-mag').value+'+ ('+(d==='9999'?'Tüm Bölge':d+' km')+') dinleniyor.'}
 function loadSet(){
  try{
   const s=JSON.parse(localStorage.getItem(SET_KEY)||'{}');
@@ -441,126 +1032,221 @@ function loadSet(){
   if(s.alDist)$('al-dist').value=String(s.alDist);
   if(s.bgAlert)setTimeout(()=>toggleBgAlert(true),500);
  }catch(e){}
- thr=parseFloat($('th').value)||8;snd=$('sd').checked;setRef();
+ if(!$('th').value)$('th').value='8';
+ thr=parseFloat($('th').value);snd=$('sd').checked;setRef();
 }
-function setRef(){const c=CITIES[$('rc').selectedIndex];ref={name:c[0],lat:c[1],lon:c[2]};$('kr').innerText=ref.name;if(sel)pick(sel,false,true);else if(fq.length)render();else drawM()}
+function setRef(){
+ const c=CITIES[$('rc').selectedIndex];ref={name:c[0],lat:c[1],lon:c[2]};
+ $('kr').innerText=ref.name;
+ if(sel)pick(sel,false,true);else if(fq.length)render();else drawM();
+}
 function resetSet(){$('rc').selectedIndex=0;$('th').value='8';$('sd').checked=true;$('al-mag').value='3.5';$('al-dist').value='250';toggleBgAlert(false);save();setRef()}
 
-async function toggleBgAlert(on){
- bgAlert=on;syncSw(on);save();
- if(on){
-  audioInit();startKeepAlive();wake();await askNotif();refreshPerms();warnTxt();addLog('Aktif izleme açıldı.');
-  clearInterval(bgTimer);bgTimer=setInterval(()=>loadData(false),15000);loadData(false);
- }else{
-  clearInterval(bgTimer);bgTimer=null;stopKeepAlive();if(!sOn)unwake();$('warn-sub').innerText='Kapalı';addLog('Aktif izleme kapatıldı.');
- }
-}
-function startKeepAlive(){try{audioInit();if(keepOsc)return;keepOsc=ctx.createOscillator();const g=ctx.createGain();keepOsc.frequency.value=1;g.gain.value=.0001;keepOsc.connect(g);g.connect(ctx.destination);keepOsc.start()}catch(e){}}
-function stopKeepAlive(){if(keepOsc){try{keepOsc.stop();keepOsc.disconnect()}catch(e){}keepOsc=null}}
-function testAlarm(){audioInit();const t='TEST: Referans noktası çevresinde 4.2 büyüklüğünde deprem simülasyonu! Çök - Kapan - Tutun!';notify('🚨 FayNabız Test',t);trigger('4.2 (TEST)',t)}
-
-/* ---------- Veri ---------- */
 async function fetchUsgs(){
  const t0=new Date(Date.now()-21*864e5).toISOString().slice(0,10);
- const r=await fetchTimeout('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&limit=300&minlatitude=34&maxlatitude=43.5&minlongitude=24.5&maxlongitude=46&starttime='+t0,{cache:'no-store'});
- if(!r.ok)throw 0;const d=await r.json();
- return(d.features||[]).map(f=>({id:'usgs_'+f.id,place:f.properties.place||'Türkiye',mag:typeof f.properties.mag==='number'?f.properties.mag:1,depth:Math.max(0,f.geometry.coordinates[2]||10),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],time:f.properties.time,src:'USGS'}));
+ const u='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&limit=300&minlatitude=34.0&maxlatitude=43.5&minlongitude=24.5&maxlongitude=46.0&starttime='+t0+'&_='+Date.now();
+ const r=await fetchTimeout(u,{cache:'no-store'},7000);
+ if(!r.ok)throw new Error('USGS HTTP '+r.status);
+ const d=await r.json();
+ return (d.features||[]).map(f=>({
+  id:'usgs_'+f.id,
+  place:(f.properties&&f.properties.place)||'Türkiye / Yakın Çevre',
+  mag:typeof (f.properties&&f.properties.mag)==='number'?f.properties.mag:1.0,
+  depth:Math.max(0,(f.geometry&&f.geometry.coordinates&&typeof f.geometry.coordinates[2]==='number')?f.geometry.coordinates[2]:10),
+  lat:f.geometry.coordinates[1],
+  lon:f.geometry.coordinates[0],
+  time:f.properties.time,
+  src:'USGS'
+ }));
 }
+
 async function fetchEmsc(){
  const t0=new Date(Date.now()-14*864e5).toISOString().slice(0,19);
- const r=await fetchTimeout('https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=200&minlat=34&maxlat=43.5&minlon=24.5&maxlon=46&start='+encodeURIComponent(t0),{cache:'no-store'});
- if(!r.ok)throw 0;const d=await r.json();
- return(d.features||[]).map((f,i)=>{const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[],ts=Date.parse(p.time||'');
-  return{id:'emsc_'+(f.id||i+'_'+ts),place:String(p.flynn_region||'Türkiye').trim(),mag:parseFloat(p.mag)||1,depth:Math.max(0,parseFloat(p.depth)||parseFloat(c[2])||10),lat:parseFloat(c[1]),lon:parseFloat(c[0]),time:isNaN(ts)?Date.now():ts,src:'EMSC'}
- }).filter(x=>!isNaN(x.lat)&&!isNaN(x.lon));
+ const u=`https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=200&minlat=34.0&maxlat=43.5&minlon=24.5&maxlon=46.0&start=${encodeURIComponent(t0)}`;
+ const r=await fetchTimeout(u,{cache:'no-store'},7000);
+ if(!r.ok)throw new Error('EMSC HTTP '+r.status);
+ const d=await r.json();
+ const list=Array.isArray(d.features)?d.features:[];
+ return list.map((f,idx)=>{
+  const p=f.properties||{};
+  const c=(f.geometry&&f.geometry.coordinates)||[];
+  const ts=Date.parse(p.time||'');
+  return {
+   id:'emsc_'+(f.id||idx+'_'+ts),
+   place:String(p.flynn_region||'Türkiye / Yakın Bölge').trim(),
+   mag:typeof p.mag==='number'?p.mag:parseFloat(p.mag)||1.0,
+   depth:Math.max(0,typeof p.depth==='number'?p.depth:parseFloat(c[2])||10),
+   lat:parseFloat(c[1]),
+   lon:parseFloat(c[0]),
+   time:Number.isNaN(ts)?Date.now():ts,
+   src:'EMSC'
+  };
+ }).filter(x=>!Number.isNaN(x.lat)&&!Number.isNaN(x.lon));
 }
-async function loadData(manual){
+
+async function loadData(manual=false){
  if(manual)$('ks').innerText='Güncelleniyor...';
- const [u,e]=await Promise.allSettled([fetchUsgs(),fetchEmsc()]);
- const ul=u.status==='fulfilled'?u.value:[],el=e.status==='fulfilled'?e.value:[],m=[];
- const add=x=>{if(!m.some(y=>Math.abs(y.time-x.time)<15000&&Math.abs(y.lat-x.lat)<.12&&Math.abs(y.lon-x.lon)<.12))m.push(x)};
- el.forEach(add);ul.forEach(add);m.sort((a,b)=>b.time-a.time);
- const src=[el.length?'EMSC':'',ul.length?'USGS':''].filter(Boolean).join(' + ');
- if(m.length){all=m;saveCache(all,src);$('ks').innerText=src+' • '+hm(Date.now());if(manual)addLog(src+': '+m.length+' kayıt.')}
- else if(all.length)$('ks').innerText='Önbellek • '+hm(Date.now());
- else{const c=loadCache();if(c){all=c.items;$('ks').innerText='Yerel önbellek ('+hm(c.savedAt)+')'}else{all=DEMO;$('ks').innerText='Çevrimdışı yedek'}}
- checkIncoming();applyF();
+ const [usgsRes,emscRes]=await Promise.allSettled([fetchUsgs(),fetchEmsc()]);
+ const uList=usgsRes.status==='fulfilled'?usgsRes.value:[];
+ const eList=emscRes.status==='fulfilled'?emscRes.value:[];
+
+ const merged=[];
+ const pushUnique=item=>{
+  const dup=merged.some(x=>Math.abs(x.time-item.time)<15000 && Math.abs(x.lat-item.lat)<0.12 && Math.abs(x.lon-item.lon)<0.12);
+  if(!dup)merged.push(item);
+ };
+ eList.forEach(pushUnique);
+ uList.forEach(pushUnique);
+ merged.sort((a,b)=>b.time-a.time);
+
+ const activeSources=[];
+ if(eList.length)activeSources.push('EMSC');
+ if(uList.length)activeSources.push('USGS');
+
+ if(merged.length>0){
+  all=merged;
+  const srcLabel=activeSources.join(' + ');
+  saveCache(all,srcLabel);
+  $('ks').innerText=srcLabel+' • '+hm(Date.now());
+  if(manual)addLog(`${srcLabel} üzerinden ${merged.length} kayıt yüklendi.`);
+ }else if(all.length>0){
+  $('ks').innerText='Önbellek Aktif • '+hm(Date.now());
+ }else{
+  const cached=loadCache();
+  if(cached){
+   all=cached.items;
+   $('ks').innerText='Yerel Önbellek ('+hm(cached.savedAt)+')';
+  }else{
+   all=FALLBACK_DEMO;
+   $('ks').innerText='Çevrimdışı Yedek Set';
+  }
+ }
+
+ checkIncomingEarthquakes();
+ applyF();
 }
-function checkIncoming(){
+
+function checkIncomingEarthquakes(){
  if(firstBoot){all.forEach(q=>alertedIds.add(q.id));firstBoot=false;return}
  if(!bgAlert)return;
- const mm=parseFloat($('al-mag').value)||3.5,md=parseFloat($('al-dist').value)||250;
+ const minMag=parseFloat($('al-mag').value)||3.5;
+ const maxDist=parseFloat($('al-dist').value)||250;
  for(const q of all){
-  if(alertedIds.has(q.id))continue;alertedIds.add(q.id);
-  const d=Math.round(hav(ref.lat,ref.lon,q.lat,q.lon));
-  if(q.mag>=mm&&d<=md){const t=q.mag.toFixed(1)+' DEPREM ('+q.src+')! '+q.place+' ('+ref.name+"'ya "+d+' km)';notify('🚨 FayNabız',t);trigger(q.mag.toFixed(1),t);pick(q,true);break}
+  if(alertedIds.has(q.id))continue;
+  alertedIds.add(q.id);
+  const dist=Math.round(hav(ref.lat,ref.lon,q.lat,q.lon));
+  if(q.mag>=minMag && dist<=maxDist){
+   const alertText=`${q.mag.toFixed(1)} DEPREM (${q.src})! ${q.place} (${ref.name}'ya ${dist} km)`;
+   sendSystemNotification('FayNabız v1.0 Uyarı',alertText);
+   trigger(q.mag.toFixed(1)+' ('+q.src+')',alertText);
+   pick(q,true);
+   break;
+  }
  }
 }
+
 function applyF(){
  const s=$('se').value.toLowerCase().trim(),g=$('rg').value,m=parseFloat($('mg').value)||0;
  fq=all.filter(q=>{
-  if(q.mag<m)return false;if(s&&!q.place.toLowerCase().includes(s))return false;
+  if(q.mag<m)return false;
+  if(s&&!q.place.toLowerCase().includes(s))return false;
   if(g==='marmara')return q.lat>=39.5&&q.lat<=41.8&&q.lon>=26&&q.lon<=31.5;
   if(g==='ege')return q.lat>=36.5&&q.lat<=39.6&&q.lon>=26&&q.lon<=30.5;
   if(g==='dogu')return q.lat>=36.5&&q.lat<=40.5&&q.lon>=35.5&&q.lon<=44.5;
-  return true});
+  return true;
+ });
  render();
 }
 function render(){
  $('kc').innerText=fq.length;$('lc').innerText=fq.length+' kayıt';
  const box=$('ql'),st=box.scrollTop;box.innerHTML='';
- if(!fq.length){$('kmx').innerText='-';$('kmp').innerText='Kayıt yok';$('knr').innerText='-';$('knrp').innerText='-';dist([]);drawM();return}
- let mx=fq[0],nr=fq[0],nd=hav(ref.lat,ref.lon,fq[0].lat,fq[0].lon);
+ if(!fq.length){$('kmx').innerText='-';$('kmp').innerText='Kayıt bulunamadı';$('knr').innerText='-';$('knrp').innerText='-';dist([]);drawM();return}
+ let mx=fq[0],nr=fq[0],nrD=hav(ref.lat,ref.lon,fq[0].lat,fq[0].lon);
  fq.forEach(q=>{
-  if(q.mag>mx.mag)mx=q;const d=hav(ref.lat,ref.lon,q.lat,q.lon);if(d<nd){nd=d;nr=q}
-  const c=mc(q.mag),el=document.createElement('div');el.className='q'+(sel===q?' s':'');
-  el.innerHTML='<div class="mb" style="background:'+c+'20;color:'+c+';border-color:'+c+'"><span>'+q.mag.toFixed(1)+'</span><small>M</small></div><div class="qi"><div class="qp">'+esc(q.place)+'<span class="src-tag">'+esc(q.src)+'</span></div><div class="qm"><span>Derinlik: '+q.depth.toFixed(1)+' km</span><span>'+hm(q.time)+'</span></div></div>';
+  if(q.mag>mx.mag)mx=q;
+  const d=hav(ref.lat,ref.lon,q.lat,q.lon);
+  if(d<nrD){nrD=d;nr=q}
+  const c=mc(q.mag),el=document.createElement('div');
+  el.className='q'+(sel===q?' s':'');
+  el.innerHTML=`<div class="mb" style="background:${c}20;color:${c};border-color:${c}"><span>${q.mag.toFixed(1)}</span><small>M</small></div><div class="qi"><div class="qp">${esc(q.place)}<span class="src-tag">${esc(q.src)}</span></div><div class="qm"><span>Derinlik: ${q.depth.toFixed(1)} km</span><span>${hm(q.time)}</span></div></div>`;
   el.onclick=()=>pick(q,true);box.appendChild(el);
  });
  box.scrollTop=st;
  $('kmx').innerText='M '+mx.mag.toFixed(1);$('kmp').innerText=mx.place+' ('+mx.src+')';
- $('knr').innerText=Math.round(nd)+' km';$('knrp').innerText='M '+nr.mag.toFixed(1)+' • '+nr.place;
+ $('knr').innerText=Math.round(nrD)+' km';$('knrp').innerText='M '+nr.mag.toFixed(1)+' • '+nr.place;
  dist(fq);drawM();
 }
+function fmtEnergy(m){
+ const joules=Math.pow(10,4.8+1.5*m);
+ if(joules>=1e12)return (joules/1e12).toFixed(2)+' TJ';
+ if(joules>=1e9)return (joules/1e9).toFixed(2)+' GJ';
+ if(joules>=1e6)return (joules/1e6).toFixed(2)+' MJ';
+ return Math.round(joules/1e3)+' kJ';
+}
+function focusRefMap(){
+ if(M)M.flyTo([ref.lat,ref.lon],8,{duration:.7});
+}
+function resetMapView(){
+ if(M)M.flyTo([39,35],6,{duration:.7});
+}
 function pick(q,fly,quiet){
- sel=q;const d=Math.max(2,Math.round(hav(ref.lat,ref.lon,q.lat,q.lon))),sp=d*(1/3.5-1/6);
+ sel=q;
+ const d=Math.max(2,Math.round(hav(ref.lat,ref.lon,q.lat,q.lon))),sp=d*(1/3.5-1/6);
+ const dType=q.depth<=15?'Sığ Odaklı (Yüksek Yüzey Etkisi)':q.depth<=60?'Orta Derinlik':'Derin Odaklı';
  $('krd').innerText=ref.name+"'ya "+d+' km';
- $('mi').innerText='Seçili: M '+q.mag.toFixed(1)+' • '+q.place+' ('+d+' km • '+q.src+')';
+ $('mi').innerText='Uydu görünümü • Seçili: M '+q.mag.toFixed(1)+' • '+q.place+' ('+d+' km • '+q.src+')';
  $('dt').innerText=q.place+' ['+q.src+']';$('d1').innerText='M '+q.mag.toFixed(1);$('d2').innerText=q.depth.toFixed(1)+' km';
  $('d3').innerText=d+' km ('+ref.name+')';$('d4').innerText=sp.toFixed(1)+' sn (teorik)';
+ if($('d5'))$('d5').innerText=fmtEnergy(q.mag);
+ if($('d6'))$('d6').innerText=dType;
  $('iD').value=d;$('iM').value=q.mag.toFixed(1);risk();render();
- if(!quiet)addLog('Seçildi: M'+q.mag.toFixed(1)+' • '+q.place);
+ if(!quiet)addLog('Kayıt seçildi: M'+q.mag.toFixed(1)+' • '+q.place+' ('+q.src+')');
  if(fly&&M)M.flyTo([q.lat,q.lon],Math.max(M.getZoom(),7),{duration:.8});
 }
 function toRisk(){if(!sel&&fq.length)pick(fq[0],false);showTab('t3')}
 
-/* ---------- Harita ---------- */
 function initMap(){
- if(typeof L==='undefined'){$('mi').innerText='Harita yüklenemedi; liste ve hesaplar aktif.';return}
+ if(typeof L==='undefined'){$('mi').innerText='Uydu karoları çevrimdışı; deprem listesi ve mesafe hesabı aktif.';return}
  try{
   M=L.map('map',{center:[39,35],zoom:6,minZoom:4,maxZoom:16});
-  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'}).addTo(M);
-  let w=0;sat.on('tileerror',()=>{if(!w){w=1;$('mi').innerText='Harita karoları yüklenemedi; listeden seçebilirsiniz.'}});
-  FAULTS.forEach(f=>f.p.forEach(p=>L.polyline(p,{color:'#ec4899',weight:2.5,dashArray:'6 6'}).bindTooltip(f.n).addTo(M)));
-  LY=L.layerGroup().addTo(M);drawM();setTimeout(()=>M.invalidateSize(),300);
- }catch(e){$('mi').innerText='Harita başlatılamadı.'}
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri Uydu'}).addTo(M);
+  let w=0;sat.on('tileerror',()=>{if(!w){w=1;$('mi').innerText='Uydu karoları yüklenemedi; noktalar listeden seçilebilir.'}});
+  FAULTS.forEach(f=>f.p.forEach(p=>L.polyline(p,{color:'#ec4899',weight:2.5,dashArray:'6 6'}).bindTooltip(f.n+' (şematik)').addTo(M)));
+  LY=L.layerGroup().addTo(M);drawM();
+  setTimeout(()=>M.invalidateSize(),300);
+ }catch(e){$('mi').innerText='Uydu haritası başlatılamadı; liste üzerinden işlem yapabilirsiniz.'}
 }
 function drawM(){
  if(!M||!LY)return;LY.clearLayers();
  fq.forEach(q=>{
   const s=sel===q;
-  if(s)L.circle([q.lat,q.lon],{radius:Math.max(25000,q.mag*22000),color:'#38bdf8',fillColor:'#38bdf8',fillOpacity:.12,weight:1.5,dashArray:'4 4'}).addTo(LY);
-  L.circleMarker([q.lat,q.lon],{radius:Math.max(5,q.mag*2.3),color:s?'#38bdf8':'#fff',weight:s?3:1,fillColor:mc(q.mag),fillOpacity:.88}).bindTooltip('M'+q.mag.toFixed(1)+' • '+esc(q.place)).on('click',()=>pick(q,false)).addTo(LY);
+  if(s){
+   L.circle([q.lat,q.lon],{radius:Math.max(25000,q.mag*22000),color:'#38bdf8',fillColor:'#38bdf8',fillOpacity:.12,weight:1.5,dashArray:'4 4'}).addTo(LY);
+  }
+  L.circleMarker([q.lat,q.lon],{radius:Math.max(5,q.mag*2.3),color:s?'#38bdf8':'#fff',weight:s?3:1,fillColor:mc(q.mag),fillOpacity:.88})
+   .bindTooltip('M'+q.mag.toFixed(1)+' • '+esc(q.place)+' ('+q.src+')').on('click',()=>pick(q,false)).addTo(LY);
  });
- L.circleMarker([ref.lat,ref.lon],{radius:6,color:'#10b981',fillColor:'#10b981',fillOpacity:.4,weight:2}).bindTooltip(esc(ref.name),{permanent:true,direction:'right'}).addTo(LY);
+ L.circleMarker([ref.lat,ref.lon],{radius:6,color:'#10b981',fillColor:'#10b981',fillOpacity:.4,weight:2})
+  .bindTooltip(esc(ref.name),{permanent:true,direction:'right'}).addTo(LY);
 }
 
-/* ---------- Sismograf / sensör / alarm ---------- */
 const wc=$('wc'),wx=wc.getContext('2d');let wW=300,wH=135;
-function sizeWave(){const r=wc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(r.width>0&&r.height>0){wW=r.width;wH=r.height;wc.width=Math.round(wW*d);wc.height=Math.round(wH*d);wx.setTransform(d,0,0,d,0,0)}}
-function startAnim(){if(animRunning)return;animRunning=true;requestAnimationFrame(anim)}
+function sizeWave(){
+ const r=wc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ if(r.width>0&&r.height>0){wW=r.width;wH=r.height;wc.width=Math.round(wW*d);wc.height=Math.round(wH*d);wx.setTransform(d,0,0,d,0,0)}
+}
+let animRunning=false;
+function startAnim(){
+ if(animRunning)return;
+ animRunning=true;
+ requestAnimationFrame(anim);
+}
 function anim(){
- if(document.hidden||!$('t2').classList.contains('on')){animRunning=false;return}
+ const t2Active=$('t2')&&$('t2').classList.contains('on');
+ if(document.hidden || !t2Active){
+  animRunning=false;
+  return;
+ }
  const mid=wH/2;wx.clearRect(0,0,wW,wH);wx.strokeStyle='#162238';wx.lineWidth=1;
  for(let y=24;y<wH;y+=24){wx.beginPath();wx.moveTo(0,y);wx.lineTo(wW,y);wx.stroke()}
  const v=testing?(Math.random()-.5)*13:(Math.random()-.5)*.14+acc;
@@ -571,97 +1257,159 @@ function anim(){
  smp.forEach((s,i)=>{const y=mid-Math.max(-mid+6,Math.min(mid-6,s*8));if(i)wx.lineTo(i*dx,y);else wx.moveTo(0,y)});
  wx.stroke();requestAnimationFrame(anim);
 }
-function merc(a){$('vm').innerText=a<.3?'I':a<1.5?'IV':a<3.5?'VI':'VIII'}
+function merc(a){$('vm').innerText=a<.3?'I (Hafif)':a<1.5?'IV (Orta)':a<3.5?'VI (Güçlü)':'VIII (Yıkıcı)'}
+
 function msg(t,c){const n=$('sn');n.className='nt'+(c?' '+c:'');n.innerText=t}
 function sui(){
  const b=$('bs'),s=$('vs');
- b.innerText=sOn?'⏹ Sensörü Kapat':'📱 Sensörü Bağla';b.className=sOn?'dg':'ok';
- $('sb').innerText=sOn?'Aktif':'Beklemede';
+ b.innerHTML=sOn?'<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg> Sensörü Kapat':'<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Fiziksel Sensörü Bağla';b.className=sOn?'dg':'ok';
+ $('sb').innerText=sOn?'Aktif':'Beklemede';$('sb').style.color=sOn?'var(--gr)':'var(--dm)';
  s.innerText=alarm?'ALARM':sOn?(Date.now()-armT<ARM?'HAZIRLIK':'NÖBETTE'):'KAPALI';
  s.style.color=alarm?'var(--rd)':'var(--cy)';
 }
-function audioInit(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+function audio(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}}
 function beepOn(){
- try{audioInit();if(osc)return;osc=ctx.createOscillator();gn=ctx.createGain();osc.type='square';osc.frequency.value=3200;gn.gain.value=0;osc.connect(gn);gn.connect(ctx.destination);osc.start();
-  let f=false;beepT=setInterval(()=>{f=!f;gn.gain.setTargetAtTime(f?.45:0,ctx.currentTime,.005)},280)}catch(e){}
+ try{
+  audio();if(osc)return;
+  osc=ctx.createOscillator();gn=ctx.createGain();osc.type='square';osc.frequency.value=3200;gn.gain.value=0;
+  osc.connect(gn);gn.connect(ctx.destination);osc.start();
+  let f=false;beepT=setInterval(()=>{f=!f;gn.gain.setTargetAtTime(f?.45:0,ctx.currentTime,.005)},280);
+ }catch(e){}
 }
-function beepOff(){clearInterval(beepT);beepT=null;if(osc){try{osc.stop();osc.disconnect();gn.disconnect()}catch(e){}osc=null;gn=null}if(navigator.vibrate)navigator.vibrate(0)}
-function trigger(v,txt){
+function beepOff(){
+ clearInterval(beepT);beepT=null;
+ if(osc){try{osc.stop();osc.disconnect();gn.disconnect()}catch(e){}osc=null;gn=null}
+ if(navigator.vibrate)navigator.vibrate(0);
+}
+function trigger(v,customText){
  if(alarm)return;alarm=true;
- $('sos-txt').innerText='⚠️ '+(txt||'ACİL ALARM! ÇÖK - KAPAN - TUTUN!')+' ⚠️';$('sos').style.display='flex';
- msg('ALARM ('+v+'): '+(txt||'Eşik aşıldı!'),'bad');
+ $('sos-txt').innerText=customText?customText:'ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!';
+ $('sos').style.display='flex';
+ msg('ALARM ('+v+'): '+(customText||'Eşik aşıldı! Güvenli pozisyon alın.'),'bad');
  if(navigator.vibrate)navigator.vibrate([500,200,500,200,500]);
- if(snd)beepOn();addLog('ALARM: '+(txt||v));sui();
+ if(snd)beepOn();
+ addLog('ALARM: '+(customText||v));sui();
 }
 function stopAlarm(){
- const was=alarm||testing;testing=false;alarm=false;acc=0;hits=[];coolT=Date.now()+8000;
- beepOff();$('sos').style.display='none';$('bt').classList.remove('on');$('va').innerText='0.00 m/s²';$('vm').innerText='I';
- msg(sOn?'Alarm susturuldu; 8 sn sonra yeniden nöbette.':'Alarm durduruldu.');if(was)addLog('Alarm durduruldu.');sui();
+ const was=alarm||testing;
+ testing=false;alarm=false;acc=0;hits=[];coolT=Date.now()+8000;
+ beepOff();$('sos').style.display='none';$('bt').classList.remove('on');
+ $('va').innerText='0.00 m/s²';$('vm').innerText='I (Hafif)';
+ msg(sOn?'Alarm susturuldu. Sensör açık; 8 sn sonra yeniden nöbette.':'Alarm durduruldu.');
+ if(was)addLog('Alarm durduruldu.');sui();
 }
-function startTest(){audioInit();testing=true;$('bt').classList.add('on');trigger('Test')}
+function startTest(){audio();testing=true;$('bt').classList.add('on');trigger('5.65 m/s²')}
 function onMotion(e){
- if(testing)return;seen=true;let x=0,y=0,z=0;const a=e.acceleration;
+ if(testing)return;seen=true;
+ let x=0,y=0,z=0;const a=e.acceleration;
  if(a&&a.x!==null){x=a.x||0;y=a.y||0;z=a.z||0}
- else if(e.accelerationIncludingGravity){const r=e.accelerationIncludingGravity,rx=r.x||0,ry=r.y||0,rz=r.z||0;
-  if(!grav)grav={x:rx,y:ry,z:rz};grav.x=.9*grav.x+.1*rx;grav.y=.9*grav.y+.1*ry;grav.z=.9*grav.z+.1*rz;x=rx-grav.x;y=ry-grav.y;z=rz-grav.z}
+ else if(e.accelerationIncludingGravity){
+  const r=e.accelerationIncludingGravity,rx=r.x||0,ry=r.y||0,rz=r.z||0;
+  if(!grav)grav={x:rx,y:ry,z:rz};
+  grav.x=.9*grav.x+.1*rx;grav.y=.9*grav.y+.1*ry;grav.z=.9*grav.z+.1*rz;
+  x=rx-grav.x;y=ry-grav.y;z=rz-grav.z;
+ }
  acc=Math.sqrt(x*x+y*y+z*z);$('va').innerText=acc.toFixed(2)+' m/s²';merc(acc);
- const t=Date.now();if(alarm||t-armT<ARM||t<coolT||acc<=thr)return;
+ const t=Date.now();
+ if(alarm||t-armT<ARM||t<coolT||acc<=thr)return;
  hits.push(t);hits=hits.filter(h=>t-h<1500);
- if(hits.length>=6){const txt='Cihaz hareketi algılandı ('+acc.toFixed(2)+' m/s²)!';notify('🚨 Hareket Uyarısı',txt);trigger(acc.toFixed(2),txt)}
+ if(hits.length>=6){
+  const txt='Cihaz Hareketi Algılandı ('+acc.toFixed(2)+' m/s²)!';
+  sendSystemNotification('Hareket Uyarısı',txt);
+  trigger(acc.toFixed(2)+' m/s²',txt);
+ }
 }
-async function wake(){try{if((sOn||bgAlert)&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function unwake(){try{lock&&lock.release()}catch(e){}lock=null}
-async function toggleSensor(){
- if(sOn)return unbind();
- audioInit();await askMotion();refreshPerms();
- if(permState.mot==='denied'){msg('Sensör izni verilmedi.','wn');return showTab('t4')}
- bind();
+function wake(){try{if((sOn||bgAlert)&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l}).catch(()=>{})}catch(e){}}
+function unwake(){try{if(lock)lock.release()}catch(e){}lock=null}
+function toggleSensor(){
+ if(sOn){unbind();return}
+ audio();const D=window.DeviceMotionEvent;
+ if(D&&typeof D.requestPermission==='function'){
+  D.requestPermission().then(r=>{
+   permState.mot=r;refreshPermissionBadges();
+   if(r==='granted')bind();
+   else{msg('Sensör izni verilmedi; Ayarlar sekmesine geçildi.','wn');showTab('t4')}
+  }).catch(()=>{permState.mot='denied';refreshPermissionBadges();showTab('t4')});
+ }else bind();
 }
 function bind(){
- if(sOn)return;sOn=true;hits=[];seen=false;grav=null;armT=Date.now();coolT=0;
+ if(sOn)return;
+ sOn=true;hits=[];seen=false;grav=null;armT=Date.now();coolT=0;
  addEventListener('devicemotion',onMotion);wake();sui();
- msg('Sensör bağlandı. '+(ARM/1000)+' sn içinde cihazı sabitleyin. Eşik: '+thr+' m/s².');addLog('İvmeölçer bağlandı.');
- setTimeout(()=>{if(sOn&&!seen)msg('Sensör verisi gelmiyor; izinleri kontrol edin.','wn')},2500);setTimeout(sui,ARM+50);
+ msg('Sensör bağlandı. '+(ARM/1000)+' sn içinde cihazı sabitleyin. Eşik: '+thr+' m/s².');
+ addLog('İvmeölçer bağlandı (eşik '+thr+' m/s²)');
+ setTimeout(()=>{if(sOn&&!seen)msg('Sensör verisi gelmiyor: HTTPS/yerel sunucu ve sensör iznini kontrol edin.','wn')},2500);
+ setTimeout(sui,ARM+50);
 }
-function unbind(){removeEventListener('devicemotion',onMotion);sOn=false;stopAlarm();if(!bgAlert)unwake();msg('Sensör kapatıldı.');addLog('İvmeölçer kapatıldı.');sui()}
+function unbind(){
+ removeEventListener('devicemotion',onMotion);sOn=false;
+ stopAlarm();if(!bgAlert)unwake();
+ msg('Sensör kapatıldı.');addLog('İvmeölçer kapatıldı.');sui();
+}
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){wake();refreshPerms();setTimeout(()=>{M&&M.invalidateSize();sizeWave();startAnim()},80);if(bgAlert)loadData(false)}
- else if(bgAlert)loadData(false);
+ if(!document.hidden){
+  wake();refreshPermissionBadges();
+  setTimeout(()=>{M&&M.invalidateSize();sizeWave();startAnim()},80);
+  if(bgAlert)loadData(false);
+ }else if(bgAlert){
+  loadData(false);
+ }
 });
 
-/* ---------- Hesaplamalar ---------- */
-function chk(){const b=document.querySelectorAll('#cl input');let n=0;b.forEach(i=>{i.parentElement.classList.toggle('d',i.checked);if(i.checked)n++});$('cp').innerText=n+'/'+b.length}
+function chk(){
+ const b=document.querySelectorAll('#cl input');let n=0;
+ b.forEach(i=>{i.parentElement.classList.toggle('d',i.checked);if(i.checked)n++});
+ $('cp').innerText=n+'/'+b.length;
+ syncUserStateToFirebase(false);
+}
 function risk(){
  const d=parseFloat($('iD').value)||1,m=parseFloat($('iM').value)||1,s=parseFloat($('iS').value),b=parseFloat($('iB').value);
  $('oT').innerText=(d*(1/3.5-1/6)).toFixed(1)+' sn (sim.)';
  const g=Math.exp(-0.091+0.527*(m-6)-0.778*Math.log(Math.hypot(d,5.57)))*s*b;
- const lb=g>=.25?['Yüksek Model Etki','var(--rd)']:g>=.1?['Orta Model Etki','var(--ye)']:['Düşük Model Etki','var(--gr)'];
+ const lb=g>=0.25?['Yüksek Model Etki','var(--rd)']:g>=0.1?['Orta Model Etki','var(--ye)']:['Düşük Model Etki','var(--gr)'];
  const o=$('oR');o.style.color=lb[1];o.innerText=g.toFixed(2)+' g • '+lb[0];
 }
 function dist(l){
  const c=[0,0,0,0];l.forEach(q=>c[q.mag<2.5?0:q.mag<3.5?1:q.mag<4.5?2:3]++);
- const t=Math.max(1,l.length),R=[['Mikro (<2.5)','#10b981'],['Hafif (2.5-3.4)','#f59e0b'],['Orta (3.5-4.4)','#f97316'],['Güçlü (4.5+)','#ef4444']];
- $('db').innerHTML=R.map((r,i)=>{const p=Math.round(c[i]/t*100);return'<div><div class="br"><span>'+r[0]+'</span><span><b>'+c[i]+'</b> (%'+p+')</span></div><div class="bg"><i style="width:'+p+'%;background:'+r[1]+'"></i></div></div>'}).join('');
+ const t=Math.max(1,l.length),R=[['Mikro (< 2.5)','#10b981'],['Hafif (2.5 - 3.4)','#f59e0b'],['Orta (3.5 - 4.4)','#f97316'],['Güçlü (4.5+)','#ef4444']];
+ $('db').innerHTML=R.map((r,i)=>{const p=Math.round(c[i]/t*100);return `<div><div class="br"><span>${r[0]}</span><span><b>${c[i]}</b> (%${p})</span></div><div class="bg"><i style="width:${p}%;background:${r[1]}"></i></div></div>`}).join('');
 }
 function dlCsv(){
- if(!fq.length)return;const fname='FayNabız_'+new Date().toISOString().slice(0,10)+'.csv';
+ if(!fq.length)return;
+ const fname='FayNabız_v1.0_'+new Date().toISOString().slice(0,10)+'.csv';
  let s='\uFEFFKaynak,Zaman,Konum,Buyukluk,Derinlik_km,Enlem,Boylam\n';
- fq.forEach(q=>{s+=q.src+','+new Date(q.time).toISOString()+',"'+q.place.replace(/"/g,'""')+'",'+q.mag+','+q.depth+','+q.lat+','+q.lon+'\n'});
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();addLog('CSV: '+fname)}
- catch(e){addLog('CSV indirme bu ortamda kısıtlı.')}
+ fq.forEach(q=>{s+=`${q.src},${new Date(q.time).toISOString()},"${q.place.replace(/"/g,'""')}",${q.mag},${q.depth},${q.lat},${q.lon}\n`});
+ const bridge=getNativeBridge();
+ if(bridge && typeof bridge.saveCsv==='function'){
+  try{bridge.saveCsv(fname,s);addLog('CSV dosyası cihaza aktarıldı: '+fname);return}catch(e){}
+ }
+ try{
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(s);
+  a.download=fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  addLog('CSV dışa aktarıldı: '+fname);
+ }catch(e){
+  addLog('CSV indirme bu WebView ortamında kısıtlı.');
+ }
 }
-function addLog(m){logs.unshift({m,t:new Date().toLocaleTimeString('tr-TR')});if(logs.length>30)logs.pop();rlog()}
-function rlog(){$('lg').innerHTML=logs.length?logs.map(l=>'<div class="le"><span>'+esc(l.m)+'</span><span>'+l.t+'</span></div>').join(''):'<div class="le"><span>Henüz olay yok.</span><span>-</span></div>'}
+function addLog(m){logs.unshift({m:m,t:new Date().toLocaleTimeString('tr-TR')});if(logs.length>30)logs.pop();rlog()}
+function rlog(){
+ $('lg').innerHTML=logs.length?logs.map(l=>`<div class="le"><span>${esc(l.m)}</span><span>${l.t}</span></div>`).join(''):'<div class="le"><span>Henüz kayıtlı olay yok.</span><span>-</span></div>';
+}
 
-/* ---------- Başlangıç ---------- */
-$('rc').innerHTML=CITIES.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
-$('cl').innerHTML=['Güvenli nokta belirlendi','Fener / powerbank hazır','Düdük ve acil kişiler kayıtlı','Su, kuru gıda, ilk yardım tam','Toplanma alanı ve çıkış güzergâhı biliniyor'].map(t=>'<label class="ck"><input type="checkbox" onchange="chk()"><span>'+t+'</span></label>').join('');
-$('pt').innerHTML=[15,30,50,75,100,150,250].map(d=>'<tr><td><b>'+d+' km</b></td><td>'+(d/6).toFixed(1)+' sn</td><td>'+(d/3.5).toFixed(1)+' sn</td><td><b style="color:var(--cy)">'+(d/3.5-d/6).toFixed(1)+' sn</b></td></tr>').join('');
-$('fc').innerHTML=FAULTS.map(f=>'<div class="fb"><b>'+f.n+'</b><div>'+f.t+' • ~'+f.len+' km • Risk: '+f.r+'</div><div style="color:var(--dm);margin-top:4px">'+f.z+'</div></div>').join('');
+$('rc').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+$('cl').innerHTML=['Çök - Kapan - Tutun güvenli noktası belirlendi','Fener / yedek güç (18650 / powerbank) hazır','Düdük ve acil iletişim kişileri kayıtlı','Su, kuru gıda ve ilk yardım malzemesi tam','Bina toplanma alanı ve çıkış güzergahı biliniyor'].map(t=>`<label class="ck"><input type="checkbox" onchange="chk()"><span>${t}</span></label>`).join('');
+$('pt').innerHTML=[15,30,50,75,100,150,250].map(d=>`<tr><td><b>${d} km</b></td><td>${(d/6).toFixed(1)} sn</td><td>${(d/3.5).toFixed(1)} sn</td><td><b style="color:var(--cy)">${(d/3.5-d/6).toFixed(1)} sn</b></td></tr>`).join('');
+$('fc').innerHTML=FAULTS.map(f=>`<div class="fb"><b>${f.n}</b><div>${f.t} • ~${f.len} km • Risk: ${f.r}</div><div style="color:var(--dm);margin-top:4px">${f.z}</div></div>`).join('');
 addEventListener('resize',()=>{sizeWave();M&&M.invalidateSize()});
-loadSet();loadContacts();updateUserUI();initMap();sizeWave();risk();sui();rlog();
-addLog('FayNabız başlatıldı.');startAnim();loadData(true);initBackend();
-setTimeout(()=>{refreshPerms();askAllPerms()},800);
+addEventListener('orientationchange',()=>setTimeout(()=>{sizeWave();M&&M.invalidateSize()},150));
+initSW();loadSet();loadContacts();restoreSession();initFirebaseBackend();initMap();sizeWave();risk();sui();
+addLog('FayNabız v1.0 başlatıldı.');
+startAnim();loadData(true);
+setTimeout(()=>refreshPermissionBadges(),400);
 </script>
 </body>
 </html>
