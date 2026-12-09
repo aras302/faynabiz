@@ -110,75 +110,11 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 .stat-mini div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center}
 .stat-mini span{display:block;font-size:.66rem;color:var(--dm)}
 .stat-mini b{display:block;font-size:.86rem;color:var(--cy);margin-top:2px}
-
-#consent-gate{position:fixed;inset:0;z-index:9800;background:rgba(6,9,19,.98);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#consent-gate.hidden{display:none}
-.consent-card{width:100%;max-width:560px;max-height:92vh;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 46px rgba(0,0,0,.75)}
-.consent-scroll{overflow-y:auto;max-height:46vh;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:.77rem;line-height:1.5;color:var(--tx)}
-.consent-scroll h4{color:var(--cy);font-size:.84rem;margin:10px 0 4px}
-.consent-scroll h4:first-child{margin-top:0}
-.consent-scroll p,.consent-scroll li{color:var(--dm)}
-.consent-scroll ul{padding-left:18px;margin:4px 0 8px}
-.consent-check{display:flex;align-items:flex-start;gap:10px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:.78rem;line-height:1.4;cursor:pointer}
-.consent-check input{width:18px;height:18px;min-height:18px;margin-top:1px;accent-color:var(--gr);flex-shrink:0}
-.consent-blocked{padding:10px 12px;border-radius:8px;font-size:.76rem;background:rgba(239,68,68,.16);border:1px solid var(--rd);color:#fca5a5}
 </style>
 </head>
 <body>
 
-<div id="consent-gate">
-  <div class="consent-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
-        <div>
-          <div style="font-weight:800;font-size:1rem">FayNabız v1.0 — Kullanım ve İzin Sözleşmesi</div>
-          <div style="font-size:.72rem;color:var(--cy)">Uygulamaya giriş için sözleşmenin kabulü zorunludur</div>
-        </div>
-      </div>
-      <span class="badge no" id="consent-status-badge">Onay Bekleniyor</span>
-    </div>
-
-    <div class="consent-scroll" id="consent-text-box">
-      <h4>1. Bilgilendirme ve Sorumluluk Sınırı</h4>
-      <p>FayNabız v1.0 bağımsız bir yazılım projesidir; herhangi bir resmi kurum, kamu kuruluşu veya araştırma kurumu ile resmi bağlantısı veya kurumsal garantisi bulunmamaktadır. Uygulamadaki harita, büyüklük, mesafe, teorik S-P süresi ve model PGA değerleri bilgilendirme ve simülasyon amaçlıdır; acil durumlarda resmi kurumların duyuruları esas alınır.</p>
-
-      <h4>2. Konum Verisi İzni ve Kullanımı</h4>
-      <ul>
-        <li>Seçtiğiniz referans noktaya veya cihaz konumuna göre depremlerin uzaklığı hesaplanır ve harita görünümü odaklanır.</li>
-        <li>Konum izni verilmezse veya reddedilirse listeden manuel referans şehir seçimi yapılabilir.</li>
-      </ul>
-
-      <h4>3. Bildirim, Alarm ve Sensör İzni</h4>
-      <ul>
-        <li>Açık sismik kayıtlar, yetkili bulut uyarıları ve cihaz hareket sensörü (ivmeölçer) aktif edildiğinde yerel bildirim, titreşim ve sesli uyarı üretilebilir.</li>
-        <li>Cihazın arka planda veya kilit ekranında çalışması işletim sistemi ve pil tasarrufu ayarlarına bağlıdır; kesintisiz alarm garantisi verilmez.</li>
-      </ul>
-
-      <h4>4. Fikri Mülkiyet, Telif ve Veri Kullanımı</h4>
-      <ul>
-        <li>Uygulama arayüzü ve kod yapısı kapsamında üçüncü taraflara ait tescilli marka, logo veya telifli materyal kullanılmaması hedeflenir; kullanıcı tarafından girilen veya paylaşılan içeriklerin hukuki sorumluluğu ilgili kullanıcıya aittir.</li>
-        <li>Bulut notları, hesap bilgileri ve cihaz tercihleri yalnızca uygulama işlevlerinin çalışması için işlenir.</li>
-      </ul>
-    </div>
-
-    <label class="consent-check" for="consent-agree-cb">
-      <input type="checkbox" id="consent-agree-cb" onchange="onConsentCheckboxChange()">
-      <span><b>Sözleşmeyi okudum ve kabul ediyorum:</b> Kullanım koşulları, konum izni, bildirim/alarm uyarıları ve sorumluluk sınırı maddelerini kabul ediyor; onay kaydımın saklanmasını onaylıyorum.</span>
-    </label>
-
-    <div id="consent-reject-msg" class="consent-blocked" style="display:none">
-      Sözleşmeyi kabul etmediğiniz için <b>FayNabız v1.0</b> uygulamasına giriş ve erişim engellendi. Devam etmek için yukarıdaki onay kutusunu işaretleyip <b>Kabul Et ve Uygulamaya Gir</b> butonuna basın.
-    </div>
-
-    <div class="g2">
-      <button type="button" class="dg" onclick="rejectConsentAndBlock()">Kabul Etmiyorum (Girişi Kapat)</button>
-      <button type="button" class="ok" id="consent-accept-btn" onclick="acceptConsentAndEnter()">Kabul Et ve Uygulamaya Gir</button>
-    </div>
-  </div>
-</div>
-
-<div id="sos"><svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="sos-txt">ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!</span><button class="ico-btn" onclick="stopAlarm()"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> SUSTUR</button></div>
+<div id="sos"><span id="sos-txt">ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!</span><button onclick="stopAlarm()">DURDUR</button></div>
 
 <div id="auth-gate">
   <div class="auth-card">
@@ -210,6 +146,23 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
     <button type="button" class="pr" id="auth-submit-btn" onclick="submitEmailAuth()">Şifre ile Giriş Yap</button>
     <button type="button" class="fb-btn ico-btn" onclick="signInWithGoogle()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.1c-.2 1.2-.9 2.2-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7.1z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.9.6-2 1-3.3 1-2.5 0-4.7-1.7-5.4-4H3.4v2.5c1.6 3.1 4.9 5.2 8.6 5.2z"/><path d="M6.6 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.7H3.4C2.7 9 2.3 10.5 2.3 12s.4 3 1.1 4.3l3.2-2.5z"/><path d="M12 6.2c1.4 0 2.7.5 3.7 1.4l2.8-2.8C16.8 3.2 14.6 2.5 12 2.5c-3.7 0-7 2.1-8.6 5.2l3.2 2.5c.7-2.3 2.9-4 5.4-4z"/></svg> Firebase Google Oturumu</button>
     <button type="button" class="ok" onclick="continueAsGuest()">Herkese Açık İzleyici Olarak Devam Et</button>
+
+    <div class="fg" style="margin-top:2px">
+      <button type="button" id="inline-consent-toggle" onclick="toggleInlineConsentBox()" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
+        <span id="inline-consent-btn-txt">İzin ve Kullanım Sözleşmesi (Tıkla Aç / Kabul Et)</span>
+        <span class="badge" id="inline-consent-badge">Okunmadı</span>
+      </button>
+      <div id="inline-consent-panel" style="display:none;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.74rem;line-height:1.45;color:var(--dm);margin-top:6px">
+        <div style="color:var(--tx);font-weight:700;margin-bottom:4px">Neleri kabul ediyorsun?</div>
+        <ul style="padding-left:16px;margin-bottom:8px">
+          <li><b>Sorumluluk:</b> FayNabız v1.0 bağımsız bir projedir; resmi kurum yerine geçmez, harita/S-P/PGA verileri bilgilendirme ve simülasyon amaçlıdır.</li>
+          <li><b>Konum İzni:</b> En yakın referans şehri seçmek ve mesafe hesaplamak için konum izni istenir.</li>
+          <li><b>Bildirim ve Alarm İzni:</b> Yeni deprem kayıtları ve yetkili bulut uyarıları için bildirim, ses ve titreşim izni istenir.</li>
+          <li><b>Okumuş Sayılma:</b> Kabul butonuna basan kullanıcı sözleşmeyi okumuş ve kabul etmiş sayılır.</li>
+        </ul>
+        <button type="button" class="pr" style="width:100%" onclick="acceptConsentFromLogin()">Sözleşmeyi Okudum, Kabul Et &amp; Konum/Bildirim İzni Ver</button>
+      </div>
+    </div>
 
     <div id="auth-msg" class="nt pu" style="font-size:.74rem">Hesabın kayıtlıysa şifrenle <b>Giriş Yap</b>; ilk kez açıyorsan <b>Kayıt Ol</b> sekmesinden kendi şifreni sabitle. Başkaları şifreni bilmeden senin hesabına giremez.</div>
   </div>
@@ -1491,69 +1444,62 @@ addEventListener('orientationchange',()=>setTimeout(()=>{sizeWave();M&&M.invalid
 
 const CONSENT_KEY = 'faynabiz_v10_contract_accepted';
 
-function getConsentRecord() {
+function hasAcceptedConsent() {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.accepted === true) return parsed;
-  } catch (e) {}
-  return null;
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    return !!(p && p.accepted === true);
+  } catch (e) {
+    return false;
+  }
 }
 
-function lockAppByConsent(reasonText) {
-  const gate = $('consent-gate');
-  const badge = $('consent-status-badge');
-  const errBox = $('consent-reject-msg');
-  if (gate) {
-    gate.classList.remove('hidden');
-    gate.style.display = 'flex';
-  }
+function syncConsentUI() {
+  const ok = hasAcceptedConsent();
+  const badge = $('inline-consent-badge');
+  const txt = $('inline-consent-btn-txt');
   if (badge) {
-    badge.className = 'badge no';
-    badge.innerText = 'Giriş Engellendi';
+    badge.className = 'badge ' + (ok ? 'ok' : '');
+    badge.innerText = ok ? 'Kabul Edildi' : 'Okunmadı';
   }
-  if (errBox) {
-    errBox.style.display = 'block';
-    if (reasonText) errBox.innerHTML = reasonText;
-  }
-  if ($('auth-gate')) $('auth-gate').classList.add('hidden');
-}
-
-function onConsentCheckboxChange() {
-  const cb = $('consent-agree-cb');
-  const errBox = $('consent-reject-msg');
-  if (cb && cb.checked && errBox) {
-    errBox.style.display = 'none';
+  if (txt) {
+    txt.innerText = ok
+      ? 'İzin ve Kullanım Sözleşmesi (Kabul Edildi — Metni Gör)'
+      : 'İzin ve Kullanım Sözleşmesi (Tıkla Aç / Kabul Et)';
   }
 }
 
-function rejectConsentAndBlock() {
-  try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
-  if ($('consent-agree-cb')) $('consent-agree-cb').checked = false;
-  lockAppByConsent('Sözleşmeyi <b>kabul etmediniz</b>. Bu nedenle uygulamaya giriş yapamazsınız; giriş ekranı ve uygulama paneli kilitlendi.');
-  if (typeof addLog === 'function') addLog('Sözleşme reddedildi; uygulamaya giriş engellendi.');
+function toggleInlineConsentBox() {
+  const panel = $('inline-consent-panel');
+  if (!panel) return;
+  panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
 }
 
-async function requestPermissionsAfterConsent() {
+async function requestGeoAndNotifPermissions() {
   try { await askNotifPromise(); } catch (e) {}
   try { await askGeoPromise(); } catch (e) {}
-  try {
-    const D = window.DeviceMotionEvent;
-    if (D && typeof D.requestPermission === 'function') {
-      const mRes = await D.requestPermission();
-      permState.mot = mRes;
-    } else if (D) {
-      permState.mot = 'granted';
-    }
-  } catch (e) {
-    permState.mot = 'denied';
-  }
   if (typeof refreshPermissionBadges === 'function') {
     await refreshPermissionBadges();
   }
-  if (typeof addLog === 'function') {
-    addLog('Bildirim, konum ve sensör izinleri istendi ve güncellendi.');
+}
+
+async function acceptConsentFromLogin() {
+  const record = {
+    accepted: true,
+    readStatus: 'OKUNDU_VE_KABUL_EDILDI',
+    acceptedAt: new Date().toISOString(),
+    deviceId: DEVICE_ID
+  };
+  try { localStorage.setItem(CONSENT_KEY, JSON.stringify(record)); } catch (e) {}
+  syncConsentUI();
+  const panel = $('inline-consent-panel');
+  if (panel) panel.style.display = 'none';
+  setAuthStatus('Sözleşme kabul edildi (okunmuş sayıldı); <b>konum ve bildirim izinleri</b> isteniyor...', 'ok');
+  if (typeof addLog === 'function') addLog('İzin ve kullanım sözleşmesi kabul edildi.');
+  await requestGeoAndNotifPermissions();
+  if (typeof syncConsentWithCurrentUser === 'function') {
+    await syncConsentWithCurrentUser();
   }
 }
 
@@ -1578,78 +1524,17 @@ async function saveConsentToFirebase(record) {
   }
 }
 
-async function acceptConsentAndEnter() {
-  const cb = $('consent-agree-cb');
-  if (!cb || !cb.checked) {
-    lockAppByConsent('Devam etmek için önce <b>"Sözleşmeyi okudum ve kabul ediyorum"</b> kutusunu işaretlemelisiniz.');
-    return;
-  }
-  const record = {
-    accepted: true,
-    readStatus: 'OKUNDU_VE_KABUL_EDILDI',
-    acceptedAt: new Date().toISOString(),
-    deviceId: DEVICE_ID
-  };
-  try { localStorage.setItem(CONSENT_KEY, JSON.stringify(record)); } catch (e) {}
-  const badge = $('consent-status-badge');
-  if (badge) {
-    badge.className = 'badge ok';
-    badge.innerText = 'Okundu & Kabul Edildi';
-  }
-  const gate = $('consent-gate');
-  if (gate) {
-    gate.classList.add('hidden');
-    gate.style.display = 'none';
-  }
-  if (typeof addLog === 'function') {
-    addLog('Kullanım, bildirim ve konum sözleşmesi kabul edildi (Okundu).');
-  }
-  if (!currentUser || !currentUser.email) {
-    if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
-  }
-  await requestPermissionsAfterConsent();
-  await saveConsentToFirebase(record);
-}
-
 function enforceConsentGate() {
-  const rec = getConsentRecord();
-  if (!rec || rec.accepted !== true) {
-    lockAppByConsent('Uygulamaya giriş yapabilmek için <b>Kullanım, Bildirim ve Konum Sözleşmesi</b>\x27ni okuyup kabul etmelisiniz.');
-    return false;
-  }
-  const gate = $('consent-gate');
-  if (gate) {
-    gate.classList.add('hidden');
-    gate.style.display = 'none';
-  }
+  syncConsentUI();
   return true;
 }
 
 function showConsentContractModal() {
-  const rec = getConsentRecord();
-  if ($('consent-agree-cb')) $('consent-agree-cb').checked = !!(rec && rec.accepted);
-  if ($('consent-status-badge')) {
-    if (rec && rec.accepted) {
-      $('consent-status-badge').className = 'badge ok';
-      $('consent-status-badge').innerText = 'Okundu & Kabul Edildi';
-    } else {
-      $('consent-status-badge').className = 'badge no';
-      $('consent-status-badge').innerText = 'Onay Bekleniyor';
-    }
-  }
-  const gate = $('consent-gate');
-  if (gate) {
-    gate.classList.remove('hidden');
-    gate.style.display = 'flex';
-  }
+  if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
+  const panel = $('inline-consent-panel');
+  if (panel) panel.style.display = 'block';
+  syncConsentUI();
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  const accBtn = $('consent-accept-btn');
-  if (accBtn) accBtn.addEventListener('click', (ev) => { ev.preventDefault(); acceptConsentAndEnter(); });
-  const cb = $('consent-agree-cb');
-  if (cb) cb.addEventListener('change', onConsentCheckboxChange);
-});
 
 initSW();loadSet();loadContacts();restoreSession();
 enforceConsentGate();initFirebaseBackend();initMap();sizeWave();risk();sui();
