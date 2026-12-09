@@ -147,20 +147,20 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
     <button type="button" class="fb-btn ico-btn" onclick="signInWithGoogle()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.1c-.2 1.2-.9 2.2-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7.1z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.9.6-2 1-3.3 1-2.5 0-4.7-1.7-5.4-4H3.4v2.5c1.6 3.1 4.9 5.2 8.6 5.2z"/><path d="M6.6 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.7H3.4C2.7 9 2.3 10.5 2.3 12s.4 3 1.1 4.3l3.2-2.5z"/><path d="M12 6.2c1.4 0 2.7.5 3.7 1.4l2.8-2.8C16.8 3.2 14.6 2.5 12 2.5c-3.7 0-7 2.1-8.6 5.2l3.2 2.5c.7-2.3 2.9-4 5.4-4z"/></svg> Firebase Google Oturumu</button>
     <button type="button" class="ok" onclick="continueAsGuest()">Herkese Açık İzleyici Olarak Devam Et</button>
 
-    <div class="fg" style="margin-top:2px">
-      <button type="button" id="inline-consent-toggle" onclick="toggleInlineConsentBox()" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
+    <div class="fg" style="margin-top:4px">
+      <button type="button" id="inline-consent-toggle" onclick="toggleLoginConsentBox()" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
         <span id="inline-consent-btn-txt">İzin ve Kullanım Sözleşmesi (Tıkla Aç / Kabul Et)</span>
-        <span class="badge" id="inline-consent-badge">Okunmadı</span>
+        <span class="badge no" id="login-consent-badge">Onaylanmadı</span>
       </button>
-      <div id="inline-consent-panel" style="display:none;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.74rem;line-height:1.45;color:var(--dm);margin-top:6px">
-        <div style="color:var(--tx);font-weight:700;margin-bottom:4px">Neleri kabul ediyorsun?</div>
+      <div id="login-consent-box" style="display:none;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:6px;font-size:.74rem;line-height:1.45;color:var(--dm)">
+        <div style="color:var(--tx);font-weight:700;margin-bottom:4px">Kabul edilen maddeler (kabul eden kişi okumuş sayılır):</div>
         <ul style="padding-left:16px;margin-bottom:8px">
-          <li><b>Sorumluluk:</b> FayNabız v1.0 bağımsız bir projedir; resmi kurum yerine geçmez, harita/S-P/PGA verileri bilgilendirme ve simülasyon amaçlıdır.</li>
+          <li><b>Sorumluluk:</b> FayNabız v1.0 bağımsız bir yazılımdır; resmi kurum yerine geçmez, harita/S-P/PGA verileri bilgilendirme ve simülasyon amaçlıdır.</li>
           <li><b>Konum İzni:</b> En yakın referans şehri seçmek ve mesafe hesaplamak için konum izni istenir.</li>
           <li><b>Bildirim ve Alarm İzni:</b> Yeni deprem kayıtları ve yetkili bulut uyarıları için bildirim, ses ve titreşim izni istenir.</li>
           <li><b>Okumuş Sayılma:</b> Kabul butonuna basan kullanıcı sözleşmeyi okumuş ve kabul etmiş sayılır.</li>
         </ul>
-        <button type="button" class="pr" style="width:100%" onclick="acceptConsentFromLogin()">Sözleşmeyi Okudum, Kabul Et &amp; Konum/Bildirim İzni Ver</button>
+        <button type="button" class="pr" style="width:100%" onclick="acceptConsentAndOpenPermissions()">Sözleşmeyi Okudum ve Kabul Ediyorum</button>
       </div>
     </div>
 
@@ -477,9 +477,10 @@ async function saveUserProfileToCloud(uid,email,provider){
 }
 
 async function syncConsentWithCurrentUser(){
- const rec = getConsentRecord();
- if(!rec || !rec.accepted || !fbState.connected || !fbState.db) return;
+ if(!hasAcceptedConsent() || !fbState.connected || !fbState.db) return;
  try{
+  const raw = localStorage.getItem(CONSENT_KEY);
+  const rec = raw ? JSON.parse(raw) : { accepted: true, readStatus: 'OKUNDU_VE_KABUL_EDILDI', deviceId: DEVICE_ID };
   const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
   const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
   const payload = { ...rec, email: userEmail, contractVersion: 'v1.0-tr', acceptedTs: Date.now() };
@@ -511,7 +512,7 @@ function openAuthModal(){
  $('auth-gate').classList.remove('hidden');
 }
 function continueAsGuest(){
- if(!enforceConsentGate())return;
+ if(!requireConsentBeforeAuth())return;
  currentUser=null;
  try{localStorage.removeItem(SESSION_KEY)}catch(e){}
  enterMainMenu(null);
@@ -546,7 +547,7 @@ function updateUserUI(){
 }
 
 async function submitEmailAuth(){
- if(!enforceConsentGate())return;
+ if(!requireConsentBeforeAuth())return;
  const email=($('auth-email').value||'').trim().toLowerCase();
  const pass=($('auth-pass').value||'').trim();
 
@@ -630,7 +631,7 @@ async function submitEmailAuth(){
 }
 
 async function signInWithGoogle(){
- if(!enforceConsentGate())return;
+ if(!requireConsentBeforeAuth())return;
  if(!fbState.connected || !fbState.auth){
   setAuthStatus('Güvenli Google OAuth için önce e-posta ve şifrenizi girip <b>Kayıt Ol / Giriş Yap</b> kullanın; şifresiz rastgele giriş kapalıdır.','wn');
   return;
@@ -1455,13 +1456,13 @@ function hasAcceptedConsent() {
   }
 }
 
-function syncConsentUI() {
+function updateConsentBadgeUI() {
   const ok = hasAcceptedConsent();
-  const badge = $('inline-consent-badge');
+  const badge = $('login-consent-badge');
   const txt = $('inline-consent-btn-txt');
   if (badge) {
-    badge.className = 'badge ' + (ok ? 'ok' : '');
-    badge.innerText = ok ? 'Kabul Edildi' : 'Okunmadı';
+    badge.className = 'badge ' + (ok ? 'ok' : 'no');
+    badge.innerText = ok ? 'Kabul Edildi' : 'Onaylanmadı';
   }
   if (txt) {
     txt.innerText = ok
@@ -1470,21 +1471,18 @@ function syncConsentUI() {
   }
 }
 
-function toggleInlineConsentBox() {
-  const panel = $('inline-consent-panel');
-  if (!panel) return;
-  panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
-}
-
-async function requestGeoAndNotifPermissions() {
-  try { await askNotifPromise(); } catch (e) {}
-  try { await askGeoPromise(); } catch (e) {}
-  if (typeof refreshPermissionBadges === 'function') {
-    await refreshPermissionBadges();
+function toggleLoginConsentBox(forceOpen = false) {
+  const box = $('login-consent-box');
+  if (!box) return;
+  if (forceOpen) {
+    box.style.display = 'block';
+  } else {
+    box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
   }
+  updateConsentBadgeUI();
 }
 
-async function acceptConsentFromLogin() {
+function acceptConsentAndOpenPermissions() {
   const record = {
     accepted: true,
     readStatus: 'OKUNDU_VE_KABUL_EDILDI',
@@ -1492,48 +1490,46 @@ async function acceptConsentFromLogin() {
     deviceId: DEVICE_ID
   };
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify(record)); } catch (e) {}
-  syncConsentUI();
-  const panel = $('inline-consent-panel');
-  if (panel) panel.style.display = 'none';
-  setAuthStatus('Sözleşme kabul edildi (okunmuş sayıldı); <b>konum ve bildirim izinleri</b> isteniyor...', 'ok');
-  if (typeof addLog === 'function') addLog('İzin ve kullanım sözleşmesi kabul edildi.');
-  await requestGeoAndNotifPermissions();
-  if (typeof syncConsentWithCurrentUser === 'function') {
-    await syncConsentWithCurrentUser();
+  updateConsentBadgeUI();
+  const box = $('login-consent-box');
+  if (box) box.style.display = 'none';
+  if (typeof setAuthStatus === 'function') {
+    setAuthStatus('Sözleşme kabul edildi (okunmuş sayıldı). Konum ve bildirim izinleri açılıyor; şimdi giriş yapabilirsin.', 'ok');
   }
+  if (typeof addLog === 'function') addLog('İzin ve kullanım sözleşmesi kabul edildi.');
+
+  if (typeof askGeoPromise === 'function') {
+    askGeoPromise().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
+  } else if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 6000 });
+  }
+
+  if (typeof askNotifPromise === 'function') {
+    askNotifPromise().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
+  } else if ('Notification' in window && typeof Notification.requestPermission === 'function') {
+    Notification.requestPermission().catch(() => {});
+  }
+
+  syncConsentWithCurrentUser();
 }
 
-async function saveConsentToFirebase(record) {
-  if (!fbState || !fbState.connected || !fbState.db) return false;
-  try {
-    const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
-    const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
-    const payload = {
-      ...record,
-      email: userEmail,
-      contractVersion: 'v1.0-tr',
-      acceptedTs: Date.now()
-    };
-    await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
-    await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
-    if (typeof addLog === 'function') addLog('Sözleşme onayı Firebase buluta kaydedildi.');
-    return true;
-  } catch (e) {
-    if (typeof addLog === 'function') addLog('Sözleşme bulut kaydı beklemede (yerel kayıt alındı).');
-    return false;
+function requireConsentBeforeAuth() {
+  if (hasAcceptedConsent()) return true;
+  toggleLoginConsentBox(true);
+  if (typeof setAuthStatus === 'function') {
+    setAuthStatus('Önce alttaki <b>İzin ve Kullanım Sözleşmesi</b> kutusunu açıp <b>Sözleşmeyi Okudum ve Kabul Ediyorum</b> butonuna basmalısın.', 'bad');
   }
+  return false;
 }
 
 function enforceConsentGate() {
-  syncConsentUI();
+  updateConsentBadgeUI();
   return true;
 }
 
 function showConsentContractModal() {
   if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
-  const panel = $('inline-consent-panel');
-  if (panel) panel.style.display = 'block';
-  syncConsentUI();
+  toggleLoginConsentBox(true);
 }
 
 initSW();loadSet();loadContacts();restoreSession();
