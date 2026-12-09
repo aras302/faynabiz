@@ -122,13 +122,10 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 .consent-check{display:flex;align-items:flex-start;gap:10px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:.78rem;line-height:1.4;cursor:pointer}
 .consent-check input{width:18px;height:18px;min-height:18px;margin-top:1px;accent-color:var(--gr);flex-shrink:0}
 .consent-blocked{padding:10px 12px;border-radius:8px;font-size:.76rem;background:rgba(239,68,68,.16);border:1px solid var(--rd);color:#fca5a5}
-
 </style>
 </head>
 <body>
 
-
-<!-- Zorunlu Kullanım, Bildirim, Konum ve Sorumluluk Sözleşmesi -->
 <div id="consent-gate">
   <div class="consent-card">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -183,7 +180,6 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 
 <div id="sos"><svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span id="sos-txt">ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!</span><button class="ico-btn" onclick="stopAlarm()"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> SUSTUR</button></div>
 
-<!-- Güvenli Giriş / Kayıt Ekranı -->
 <div id="auth-gate">
   <div class="auth-card">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -1509,7 +1505,10 @@ function lockAppByConsent(reasonText) {
   const gate = $('consent-gate');
   const badge = $('consent-status-badge');
   const errBox = $('consent-reject-msg');
-  if (gate) gate.classList.remove('hidden');
+  if (gate) {
+    gate.classList.remove('hidden');
+    gate.style.display = 'flex';
+  }
   if (badge) {
     badge.className = 'badge no';
     badge.innerText = 'Giriş Engellendi';
@@ -1533,7 +1532,50 @@ function rejectConsentAndBlock() {
   try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
   if ($('consent-agree-cb')) $('consent-agree-cb').checked = false;
   lockAppByConsent('Sözleşmeyi <b>kabul etmediniz</b>. Bu nedenle uygulamaya giriş yapamazsınız; giriş ekranı ve uygulama paneli kilitlendi.');
-  addLog('Sözleşme reddedildi; uygulamaya giriş engellendi.');
+  if (typeof addLog === 'function') addLog('Sözleşme reddedildi; uygulamaya giriş engellendi.');
+}
+
+async function requestPermissionsAfterConsent() {
+  try { await askNotifPromise(); } catch (e) {}
+  try { await askGeoPromise(); } catch (e) {}
+  try {
+    const D = window.DeviceMotionEvent;
+    if (D && typeof D.requestPermission === 'function') {
+      const mRes = await D.requestPermission();
+      permState.mot = mRes;
+    } else if (D) {
+      permState.mot = 'granted';
+    }
+  } catch (e) {
+    permState.mot = 'denied';
+  }
+  if (typeof refreshPermissionBadges === 'function') {
+    await refreshPermissionBadges();
+  }
+  if (typeof addLog === 'function') {
+    addLog('Bildirim, konum ve sensör izinleri istendi ve güncellendi.');
+  }
+}
+
+async function saveConsentToFirebase(record) {
+  if (!fbState || !fbState.connected || !fbState.db) return false;
+  try {
+    const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
+    const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
+    const payload = {
+      ...record,
+      email: userEmail,
+      contractVersion: 'v1.0-tr',
+      acceptedTs: Date.now()
+    };
+    await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
+    await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
+    if (typeof addLog === 'function') addLog('Sözleşme onayı Firebase buluta kaydedildi.');
+    return true;
+  } catch (e) {
+    if (typeof addLog === 'function') addLog('Sözleşme bulut kaydı beklemede (yerel kayıt alındı).');
+    return false;
+  }
 }
 
 async function acceptConsentAndEnter() {
@@ -1554,28 +1596,19 @@ async function acceptConsentAndEnter() {
     badge.className = 'badge ok';
     badge.innerText = 'Okundu & Kabul Edildi';
   }
-  if ($('consent-gate')) $('consent-gate').classList.add('hidden');
-  addLog('Kullanım, bildirim ve konum sözleşmesi kabul edildi (Okundu).');
-  if (fbState.connected && fbState.db) {
-    try {
-      const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
-      const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
-      const payload = {
-        ...record,
-        email: userEmail,
-        contractVersion: 'v1.0-tr',
-        acceptedTs: Date.now()
-      };
-      await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
-      await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
-      addLog('Sözleşme onayı Firebase buluta kaydedildi.');
-    } catch (e) {
-      addLog('Sözleşme bulut kaydı beklemede (yerel kayıt alındı).');
-    }
+  const gate = $('consent-gate');
+  if (gate) {
+    gate.classList.add('hidden');
+    gate.style.display = 'none';
+  }
+  if (typeof addLog === 'function') {
+    addLog('Kullanım, bildirim ve konum sözleşmesi kabul edildi (Okundu).');
   }
   if (!currentUser || !currentUser.email) {
     if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
   }
+  await requestPermissionsAfterConsent();
+  await saveConsentToFirebase(record);
 }
 
 function enforceConsentGate() {
@@ -1584,7 +1617,11 @@ function enforceConsentGate() {
     lockAppByConsent('Uygulamaya giriş yapabilmek için <b>Kullanım, Bildirim ve Konum Sözleşmesi</b>\x27ni okuyup kabul etmelisiniz.');
     return false;
   }
-  if ($('consent-gate')) $('consent-gate').classList.add('hidden');
+  const gate = $('consent-gate');
+  if (gate) {
+    gate.classList.add('hidden');
+    gate.style.display = 'none';
+  }
   return true;
 }
 
@@ -1600,8 +1637,19 @@ function showConsentContractModal() {
       $('consent-status-badge').innerText = 'Onay Bekleniyor';
     }
   }
-  if ($('consent-gate')) $('consent-gate').classList.remove('hidden');
+  const gate = $('consent-gate');
+  if (gate) {
+    gate.classList.remove('hidden');
+    gate.style.display = 'flex';
+  }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const accBtn = $('consent-accept-btn');
+  if (accBtn) accBtn.addEventListener('click', (ev) => { ev.preventDefault(); acceptConsentAndEnter(); });
+  const cb = $('consent-agree-cb');
+  if (cb) cb.addEventListener('change', onConsentCheckboxChange);
+});
 
 initSW();loadSet();loadContacts();restoreSession();
 enforceConsentGate();initFirebaseBackend();initMap();sizeWave();risk();sui();
