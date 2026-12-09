@@ -110,11 +110,18 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 .stat-mini div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center}
 .stat-mini span{display:block;font-size:.66rem;color:var(--dm)}
 .stat-mini b{display:block;font-size:.86rem;color:var(--cy);margin-top:2px}
+.consent-card{width:100%;max-width:560px;max-height:92vh;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 46px rgba(0,0,0,.75)}
+.consent-scroll{overflow-y:auto;max-height:46vh;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:.77rem;line-height:1.5;color:var(--tx)}
+.consent-scroll h4{color:var(--cy);font-size:.84rem;margin:10px 0 4px}
+.consent-scroll h4:first-child{margin-top:0}
+.consent-scroll p,.consent-scroll li{color:var(--dm)}
+.consent-scroll ul{padding-left:18px;margin:4px 0 8px}
+.consent-check{display:flex;align-items:flex-start;gap:10px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:.78rem;line-height:1.4;cursor:pointer}
+.consent-check input{width:18px;height:18px;min-height:18px;margin-top:1px;accent-color:var(--gr);flex-shrink:0}
+.consent-blocked{padding:10px 12px;border-radius:8px;font-size:.76rem;background:rgba(239,68,68,.16);border:1px solid var(--rd);color:#fca5a5}
 </style>
 </head>
 <body>
-
-<div id="sos"><span id="sos-txt">ACİL DURUM ALARM! ÇÖK - KAPAN - TUTUN!</span><button onclick="stopAlarm()">DURDUR</button></div>
 
 <div id="auth-gate">
   <div class="auth-card">
@@ -123,7 +130,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
         <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
         <div>
           <div style="font-weight:800;font-size:1rem">FayNabız v1.0</div>
-          <div style="font-size:.72rem;color:var(--cy)">Yönetici: kab2416076@gmail.com</div>
+          <div style="font-size:.72rem;color:var(--cy)">Kullanıcı: kab2416076@gmail.com</div>
         </div>
       </div>
       <button type="button" class="ico-btn" onclick="continueAsGuest()" style="min-height:32px;padding:4px 10px;font-size:.74rem">İzleyici <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -146,23 +153,6 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
     <button type="button" class="pr" id="auth-submit-btn" onclick="submitEmailAuth()">Şifre ile Giriş Yap</button>
     <button type="button" class="fb-btn ico-btn" onclick="signInWithGoogle()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.1c-.2 1.2-.9 2.2-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7.1z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.9.6-2 1-3.3 1-2.5 0-4.7-1.7-5.4-4H3.4v2.5c1.6 3.1 4.9 5.2 8.6 5.2z"/><path d="M6.6 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.7H3.4C2.7 9 2.3 10.5 2.3 12s.4 3 1.1 4.3l3.2-2.5z"/><path d="M12 6.2c1.4 0 2.7.5 3.7 1.4l2.8-2.8C16.8 3.2 14.6 2.5 12 2.5c-3.7 0-7 2.1-8.6 5.2l3.2 2.5c.7-2.3 2.9-4 5.4-4z"/></svg> Firebase Google Oturumu</button>
     <button type="button" class="ok" onclick="continueAsGuest()">Herkese Açık İzleyici Olarak Devam Et</button>
-
-    <div class="fg" style="margin-top:4px">
-      <button type="button" id="inline-consent-toggle" onclick="toggleLoginConsentBox()" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center">
-        <span id="inline-consent-btn-txt">İzin ve Kullanım Sözleşmesi (Tıkla Aç / Kabul Et)</span>
-        <span class="badge no" id="login-consent-badge">Onaylanmadı</span>
-      </button>
-      <div id="login-consent-box" style="display:none;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:6px;font-size:.74rem;line-height:1.45;color:var(--dm)">
-        <div style="color:var(--tx);font-weight:700;margin-bottom:4px">Kabul edilen maddeler (kabul eden kişi okumuş sayılır):</div>
-        <ul style="padding-left:16px;margin-bottom:8px">
-          <li><b>Sorumluluk:</b> FayNabız v1.0 bağımsız bir yazılımdır; resmi kurum yerine geçmez, harita/S-P/PGA verileri bilgilendirme ve simülasyon amaçlıdır.</li>
-          <li><b>Konum İzni:</b> En yakın referans şehri seçmek ve mesafe hesaplamak için konum izni istenir.</li>
-          <li><b>Bildirim ve Alarm İzni:</b> Yeni deprem kayıtları ve yetkili bulut uyarıları için bildirim, ses ve titreşim izni istenir.</li>
-          <li><b>Okumuş Sayılma:</b> Kabul butonuna basan kullanıcı sözleşmeyi okumuş ve kabul etmiş sayılır.</li>
-        </ul>
-        <button type="button" class="pr" style="width:100%" onclick="acceptConsentAndOpenPermissions()">Sözleşmeyi Okudum ve Kabul Ediyorum</button>
-      </div>
-    </div>
 
     <div id="auth-msg" class="nt pu" style="font-size:.74rem">Hesabın kayıtlıysa şifrenle <b>Giriş Yap</b>; ilk kez açıyorsan <b>Kayıt Ol</b> sekmesinden kendi şifreni sabitle. Başkaları şifreni bilmeden senin hesabına giremez.</div>
   </div>
@@ -199,7 +189,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <div>
       <div style="font-weight:800;font-size:.88rem;color:var(--cy);display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Aktif İzleme &amp; Bulut Uyarı Dinleyici</div>
-      <div id="warn-sub" style="font-size:.74rem;color:var(--dm);margin-top:2px">Kapalı • Açıldığında yeni deprem kayıtlarını ve yetkili bulut alarmlarını dinler.</div>
+      <div id="warn-sub" style="font-size:.74rem;color:var(--dm);margin-top:2px">Kapalı • Açıldığında yeni deprem kayıtlarını ve bulut alarmlarını dinler.</div>
     </div>
     <label class="sw"><input type="checkbox" id="sw-main" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
   </div>
@@ -263,7 +253,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
   <div class="ch"><span>Bulut Alarm &amp; Bilgi Merkezi</span><span class="badge" id="fb-live-badge">Herkese Açık İzleyici</span></div>
   <div class="cb">
     <div class="st" style="padding-top:0">
-      <div><b>Otomatik Takip &amp; Bulut Dinleyici</b><span>Yeni depremleri ve yalnızca yetkili hesaptan gelen bulut alarmlarını dinler</span></div>
+      <div><b>Otomatik Takip &amp; Bulut Dinleyici</b><span>Yeni depremleri ve bulut alarmlarını dinler</span></div>
       <label class="sw"><input type="checkbox" id="sw-tab2" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
     </div>
     <div class="nt pu" id="fb-status-box">Bulut uyarı yayını ve buluta bilgi yazma yalnızca <b>kab2416076@gmail.com</b> hesabına açıktır. Diğer kullanıcılar canlı verileri ve bulut notlarını izleyebilir.</div>
@@ -321,7 +311,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 <div class="fg"><label>Bina Yapım Dönemi</label><select id="iB" onchange="risk()"><option value="0.8">2018 Sonrası</option><option value="1.15" selected>2000 - 2018 Arası</option><option value="1.6">1999 Öncesi</option></select></div>
 </div>
 <div class="res"><div><span>Teorik S - P Farkı</span><b id="oT">-</b></div><div><span>Model PGA &amp; Etki</span><b id="oR">-</b></div></div>
-<div class="nt wn">Bu değerler gerçek zamanlı istasyon P-dalgası erken uyarı verisi değildir; seçilen mesafe ve sismik hız katsayılarına (Vp=6.0, Vs=3.5 km/sn) dayalı teorik simülasyon hesabıdır.</div></div></div>
+<div class="nt wn">Seçilen mesafe ve sismik hız katsayılarına (Vp=6.0, Vs=3.5 km/sn) dayalı teorik simülasyon hesabıdır.</div></div></div>
 <div class="card"><div class="ch"><span>Büyüklük Dağılımı</span><span style="font-size:.74rem;color:var(--dm)">Aktif Liste</span></div>
 <div class="cb"><div id="db" style="display:flex;flex-direction:column;gap:10px"></div><div style="font-size:.74rem;color:var(--dm);padding-top:8px;border-top:1px solid var(--bd)">Gutenberg-Richter enerji bağıntısına göre büyüklükte +1.0 artış, açığa çıkan enerjiyi yaklaşık <b>31.6 kat</b> büyütür.</div></div></div>
 </div>
@@ -331,7 +321,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 
 <section id="t4" class="sec"><div class="two">
 <div class="card"><div class="ch"><span>Hesap, İzinler &amp; Genel Ayarlar</span><button class="ico-btn" style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="openAuthModal()"><svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> Giriş / Hesap</button></div><div class="cb">
-<div class="nt pu" id="acc-card-info">Aktif Hesap: Herkese Açık İzleyici • Yetkili Yönetici: kab2416076@gmail.com</div>
+<div class="nt pu" id="acc-card-info">Aktif Hesap: Herkese Açık İzleyici • Yetkili Hesap: kab2416076@gmail.com</div>
 <div class="g2">
   <button onclick="openAuthModal()">Giriş / Kayıt Ekranı</button>
   <button class="dg" onclick="signOutUser()">Çıkış Yap</button>
@@ -344,12 +334,11 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{back
 <div class="st"><div><b>Referans Konum</b><span>Uzaklıklar bu noktaya göre hesaplanır</span></div><select id="rc" onchange="save();setRef();syncUserStateToFirebase(false)" style="max-width:150px"></select></div>
 <div class="st"><div><b>İvme Alarm Eşiği (m/s²)</b><span>Fiziksel cihaz sallanma eşiği</span></div><select id="th" onchange="save()" style="max-width:150px"><option value="3.5">3.5 · hassas</option><option value="6">6 · orta</option><option value="8" selected>8 · sert sallama</option><option value="12">12 · çok sert</option></select></div>
 <div class="st"><div><b>Sesli Düdük (3.2 kHz)</b><span>Alarm anında akustik uyarı</span></div><input type="checkbox" id="sd" checked onchange="save()" style="width:20px;height:20px;min-height:20px;accent-color:var(--cy)"></div>
-<div class="st"><div><b>Sözleşme Durumu</b><span>Kullanım, bildirim ve konum onayı</span></div><button type="button" style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="showConsentContractModal()">Sözleşmeyi Gör</button></div>
 <div class="g2"><button onclick="resetSet()">Varsayılana Dön</button><button class="pr" onclick="loadData(true)">↻ Verileri Yenile</button></div></div></div>
 
 <div class="card"><div class="ch"><span>Sistem Bilgisi, Önbellek &amp; Atıflar</span></div><div class="cb" style="font-size:.8rem;color:var(--dm);line-height:1.5">
 <p><b style="color:var(--tx)">Sürüm:</b> FayNabız v1.0 (Sismik İzleme Uygulaması)</p>
-<p><b style="color:var(--tx)">Özel Bulut Yetkilisi:</b> <code style="color:var(--cy)">kab2416076@gmail.com</code></p>
+<p><b style="color:var(--tx)">Yetkili Bulut Hesabı:</b> <code style="color:var(--cy)">kab2416076@gmail.com</code></p>
 <p><b style="color:var(--tx)">Bulut Depolama:</b> Firebase Realtime Database (<code style="color:var(--cy)">faynabiz-v10</code>)</p>
 <p><b style="color:var(--tx)">FCM Token:</b> <span id="fb-token-info" style="word-break:break-all;color:var(--cy)">Henüz oluşturulmadı</span></p>
 <p><b style="color:var(--tx)">Sismik Veri Kaynakları:</b> USGS Earthquake API (GeoJSON) &amp; EMSC FDSN Event Service</p></div></div>
@@ -476,26 +465,13 @@ async function saveUserProfileToCloud(uid,email,provider){
  }catch(e){}
 }
 
-async function syncConsentWithCurrentUser(){
- if(!hasAcceptedConsent() || !fbState.connected || !fbState.db) return;
- try{
-  const raw = localStorage.getItem(CONSENT_KEY);
-  const rec = raw ? JSON.parse(raw) : { accepted: true, readStatus: 'OKUNDU_VE_KABUL_EDILDI', deviceId: DEVICE_ID };
-  const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
-  const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
-  const payload = { ...rec, email: userEmail, contractVersion: 'v1.0-tr', acceptedTs: Date.now() };
-  await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
-  await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
- }catch(e){}
-}
-
 function enterMainMenu(userObj){
  if(userObj){
   currentUser=userObj;
   try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser))}catch(e){}
-  syncConsentWithCurrentUser();
  }
  $('auth-gate').classList.add('hidden');
+ requestStartupPermissions();
  updateUserUI();
  showTab('t1');
  if(!all.length)loadData(true);
@@ -508,11 +484,9 @@ function setAuthMode(mode){
  $('auth-submit-btn').innerText=mode==='login'?'Şifre ile Giriş Yap':'Kayıt Ol ve Şifreyi Sabitle';
 }
 function openAuthModal(){
- if(!enforceConsentGate())return;
  $('auth-gate').classList.remove('hidden');
 }
 function continueAsGuest(){
- if(!requireConsentBeforeAuth())return;
  currentUser=null;
  try{localStorage.removeItem(SESSION_KEY)}catch(e){}
  enterMainMenu(null);
@@ -527,19 +501,19 @@ function updateUserUI(){
  const admin=isAdminUser();
  const email=(currentUser&&currentUser.email)||'';
  if(email){
-  $('user-sub').innerText=`${email}${admin?' (YETKİLİ YÖNETİCİ)':' (Üye İzleyici)'}`;
-  $('stx').innerText=admin?'Yönetici':'Üye';
+  $('user-sub').innerText=`${email}${admin?' (YETKİLİ HESAP)':' (Üye İzleyici)'}`;
+  $('stx').innerText=admin?'Yetkili':'Üye';
   $('bg-pill').className='pill '+(admin?'admin':'bg-on');
-  $('acc-card-info').innerHTML=`Aktif Hesap: <b>${esc(email)}</b> • Yetki: <b>${admin?'Tam Bulut Yetkisi':'İzleyici'}</b>`;
+  $('acc-card-info').innerHTML=`Aktif Hesap: <b>${esc(email)}</b> • Yetki: <b>${admin?'Bulut Yayını':'İzleyici'}</b>`;
  }else{
   $('user-sub').innerText='Herkese Açık İzleyici';
   $('stx').innerText='İzleyici';
   $('bg-pill').className='pill';
-  $('acc-card-info').innerHTML=`Aktif Hesap: <b>Herkese Açık İzleyici</b> • Yetkili Yönetici: <b>${esc(AUTHORIZED_ADMIN_EMAIL)}</b>`;
+  $('acc-card-info').innerHTML=`Aktif Hesap: <b>Herkese Açık İzleyici</b> • Yetkili Hesap: <b>${esc(AUTHORIZED_ADMIN_EMAIL)}</b>`;
  }
  setBadge('p-admin',admin,admin?'Yetkili':'Yetkisiz');
  $('fb-live-badge').className='badge '+(admin&&fbState.connected?'pu':'');
- $('fb-live-badge').innerText=admin?(fbState.connected?'Yönetici Bulut Aktif':'Yetkili (Firebase Bekleniyor)'):'İzleyici Modu';
+ $('fb-live-badge').innerText=admin?(fbState.connected?'Bulut Yayını Aktif':'Bulut Bekleniyor'):'İzleyici Modu';
  $('fb-status-box').className='nt '+(admin?'':'pu');
  $('fb-status-box').innerHTML=admin
   ? `Hoş geldin <b>${esc(email)}</b>. Buluta acil uyarı gönderme ve bulut depolamaya bilgi yazma yetkisi aktif.`
@@ -547,7 +521,6 @@ function updateUserUI(){
 }
 
 async function submitEmailAuth(){
- if(!requireConsentBeforeAuth())return;
  const email=($('auth-email').value||'').trim().toLowerCase();
  const pass=($('auth-pass').value||'').trim();
 
@@ -631,7 +604,6 @@ async function submitEmailAuth(){
 }
 
 async function signInWithGoogle(){
- if(!requireConsentBeforeAuth())return;
  if(!fbState.connected || !fbState.auth){
   setAuthStatus('Güvenli Google OAuth için önce e-posta ve şifrenizi girip <b>Kayıt Ol / Giriş Yap</b> kullanın; şifresiz rastgele giriş kapalıdır.','wn');
   return;
@@ -676,7 +648,7 @@ function renderCloudNoteView(noteObj,listArr){
   if(!noteObj||!noteObj.text){
    el.innerText='Bulut Bilgi Kaydı: Henüz kayıt yok.';
   }else{
-   el.innerHTML=`<b>Bulut Bilgi Kaydı:</b> ${esc(noteObj.text)} <span style="color:var(--dm);font-size:.7rem">(${esc(noteObj.by||'Yönetici')} • ${hm(noteObj.ts||Date.now())})</span>`;
+   el.innerHTML=`<b>Bulut Bilgi Kaydı:</b> ${esc(noteObj.text)} <span style="color:var(--dm);font-size:.7rem">(${esc(noteObj.by||'Hesap')} • ${hm(noteObj.ts||Date.now())})</span>`;
   }
  }
  const hBox=$('cloud-notes-history');
@@ -789,13 +761,12 @@ async function initFirebaseBackend(){
     return;
    }
    fbState.lastAlertKey=val.ts;
-   const txt=`[YETKİLİ BULUT UYARI] ${val.message||'Acil sismik uyarı!'}`;
+   const txt=`[BULUT UYARI] ${val.message||'Acil sismik uyarı!'}`;
    sendSystemNotification('FayNabız Acil Uyarı',txt);
    trigger('BULUT',txt);
   });
 
   updateUserUI();
-  syncConsentWithCurrentUser();
   addLog('Firebase bulut bağlantısı aktif: '+FIREBASE_CONFIG.projectId);
  }catch(err){
   fbState.connected=false;
@@ -820,9 +791,9 @@ async function pushCloudAlertTest(){
    ts:Date.now(),
    senderEmail:currentUser.email,
    city:ref.name,
-   message:`${ref.name} bölgesinden yetkili acil sismik uyarı yayınlandı! Çök - Kapan - Tutun!`
+   message:`${ref.name} bölgesinden acil sismik uyarı yayınlandı! Çök - Kapan - Tutun!`
   });
-  addLog('Yetkili bulut acil uyarısı yayınlandı.');
+  addLog('Bulut acil uyarısı yayınlandı.');
  }catch(e){
   addLog('Bulut uyarı gönderim hatası: '+(e?.message||e));
  }
@@ -845,7 +816,7 @@ async function syncUserStateToFirebase(manual=false){
    fcmToken:fbState.fcmToken||null,
    updatedAt:Date.now()
   });
-  if(manual)addLog('Yönetici verileri Firebase buluta eşitlendi.');
+  if(manual)addLog('Hesap verileri buluta eşitlendi.');
  }catch(e){
   if(manual)addLog('Bulut eşitleme hatası: '+(e?.message||e));
  }
@@ -1013,7 +984,7 @@ async function toggleBgAlert(enable){
    await askNotifPromise();await refreshPermissionBadges();
   }
   const alMag=$('al-mag').value,alDist=$('al-dist').value==='9999'?'Tüm Bölge':$('al-dist').value+' km';
-  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${alDist}) yeni kayıtlar ve yetkili bulut alarmları dinleniyor.`;
+  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${alDist}) yeni kayıtlar ve bulut alarmları dinleniyor.`;
   addLog(`Aktif izleme açıldı (Eşik: ${alMag}+)`);
   clearInterval(bgTimer);
   bgTimer=setInterval(()=>loadData(false),15000);
@@ -1021,7 +992,7 @@ async function toggleBgAlert(enable){
  }else{
   clearInterval(bgTimer);bgTimer=null;stopKeepAliveAudio();
   if(!sOn)unwake();
-  $('warn-sub').innerText='Kapalı • Açıldığında yeni deprem kayıtlarını ve yetkili bulut alarmlarını dinler.';
+  $('warn-sub').innerText='Kapalı • Açıldığında yeni deprem kayıtlarını ve bulut alarmlarını dinler.';
   addLog('Aktif izleme kapatıldı.');
  }
 }
@@ -1055,7 +1026,7 @@ function save(){
  try{localStorage.setItem(SET_KEY,JSON.stringify({city:$('rc').selectedIndex,thr,snd,bgAlert,alMag,alDist}))}catch(e){}
  if(bgAlert){
   const dTxt=alDist==='9999'?'Tüm Bölge':alDist+' km';
-  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${dTxt}) yeni kayıtlar ve yetkili bulut alarmları dinleniyor.`;
+  $('warn-sub').innerHTML=`<b style="color:var(--gr)">AKTİF:</b> ${alMag}+ büyüklüğünde (${dTxt}) yeni kayıtlar ve bulut alarmları dinleniyor.`;
  }
 }
 function loadSet(){
@@ -1443,97 +1414,21 @@ $('fc').innerHTML=FAULTS.map(f=>`<div class="fb"><b>${f.n}</b><div>${f.t} • ~$
 addEventListener('resize',()=>{sizeWave();M&&M.invalidateSize()});
 addEventListener('orientationchange',()=>setTimeout(()=>{sizeWave();M&&M.invalidateSize()},150));
 
-const CONSENT_KEY = 'faynabiz_v10_contract_accepted';
-
-function hasAcceptedConsent() {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    if (!raw) return false;
-    const p = JSON.parse(raw);
-    return !!(p && p.accepted === true);
-  } catch (e) {
-    return false;
+function requestStartupPermissions() {
+  if (typeof askNotifPromise === 'function') {
+    askNotifPromise().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
+  } else if ('Notification' in window && typeof Notification.requestPermission === 'function') {
+    Notification.requestPermission().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
   }
-}
-
-function updateConsentBadgeUI() {
-  const ok = hasAcceptedConsent();
-  const badge = $('login-consent-badge');
-  const txt = $('inline-consent-btn-txt');
-  if (badge) {
-    badge.className = 'badge ' + (ok ? 'ok' : 'no');
-    badge.innerText = ok ? 'Kabul Edildi' : 'Onaylanmadı';
-  }
-  if (txt) {
-    txt.innerText = ok
-      ? 'İzin ve Kullanım Sözleşmesi (Kabul Edildi — Metni Gör)'
-      : 'İzin ve Kullanım Sözleşmesi (Tıkla Aç / Kabul Et)';
-  }
-}
-
-function toggleLoginConsentBox(forceOpen = false) {
-  const box = $('login-consent-box');
-  if (!box) return;
-  if (forceOpen) {
-    box.style.display = 'block';
-  } else {
-    box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
-  }
-  updateConsentBadgeUI();
-}
-
-function acceptConsentAndOpenPermissions() {
-  const record = {
-    accepted: true,
-    readStatus: 'OKUNDU_VE_KABUL_EDILDI',
-    acceptedAt: new Date().toISOString(),
-    deviceId: DEVICE_ID
-  };
-  try { localStorage.setItem(CONSENT_KEY, JSON.stringify(record)); } catch (e) {}
-  updateConsentBadgeUI();
-  const box = $('login-consent-box');
-  if (box) box.style.display = 'none';
-  if (typeof setAuthStatus === 'function') {
-    setAuthStatus('Sözleşme kabul edildi (okunmuş sayıldı). Konum ve bildirim izinleri açılıyor; şimdi giriş yapabilirsin.', 'ok');
-  }
-  if (typeof addLog === 'function') addLog('İzin ve kullanım sözleşmesi kabul edildi.');
-
   if (typeof askGeoPromise === 'function') {
     askGeoPromise().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
   } else if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 6000 });
   }
-
-  if (typeof askNotifPromise === 'function') {
-    askNotifPromise().then(() => { if (typeof refreshPermissionBadges === 'function') refreshPermissionBadges(); }).catch(() => {});
-  } else if ('Notification' in window && typeof Notification.requestPermission === 'function') {
-    Notification.requestPermission().catch(() => {});
-  }
-
-  syncConsentWithCurrentUser();
-}
-
-function requireConsentBeforeAuth() {
-  if (hasAcceptedConsent()) return true;
-  toggleLoginConsentBox(true);
-  if (typeof setAuthStatus === 'function') {
-    setAuthStatus('Önce alttaki <b>İzin ve Kullanım Sözleşmesi</b> kutusunu açıp <b>Sözleşmeyi Okudum ve Kabul Ediyorum</b> butonuna basmalısın.', 'bad');
-  }
-  return false;
-}
-
-function enforceConsentGate() {
-  updateConsentBadgeUI();
-  return true;
-}
-
-function showConsentContractModal() {
-  if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
-  toggleLoginConsentBox(true);
 }
 
 initSW();loadSet();loadContacts();restoreSession();
-enforceConsentGate();initFirebaseBackend();initMap();sizeWave();risk();sui();
+initFirebaseBackend();initMap();sizeWave();risk();sui();
 addLog('FayNabız v1.0 başlatıldı.');
 startAnim();loadData(true);
 setTimeout(()=>refreshPermissionBadges(),400);
