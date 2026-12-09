@@ -527,10 +527,23 @@ async function saveUserProfileToCloud(uid,email,provider){
  }catch(e){}
 }
 
+async function syncConsentWithCurrentUser(){
+ const rec = getConsentRecord();
+ if(!rec || !rec.accepted || !fbState.connected || !fbState.db) return;
+ try{
+  const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
+  const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
+  const payload = { ...rec, email: userEmail, contractVersion: 'v1.0-tr', acceptedTs: Date.now() };
+  await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
+  await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
+ }catch(e){}
+}
+
 function enterMainMenu(userObj){
  if(userObj){
   currentUser=userObj;
   try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser))}catch(e){}
+  syncConsentWithCurrentUser();
  }
  $('auth-gate').classList.add('hidden');
  updateUserUI();
@@ -832,6 +845,7 @@ async function initFirebaseBackend(){
   });
 
   updateUserUI();
+  syncConsentWithCurrentUser();
   addLog('Firebase bulut bağlantısı aktif: '+FIREBASE_CONFIG.projectId);
  }catch(err){
   fbState.connected=false;
@@ -1544,11 +1558,20 @@ async function acceptConsentAndEnter() {
   addLog('Kullanım, bildirim ve konum sözleşmesi kabul edildi (Okundu).');
   if (fbState.connected && fbState.db) {
     try {
-      await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), {
+      const userEmail = (currentUser && currentUser.email) ? String(currentUser.email).toLowerCase() : 'guest';
+      const safeKey = encodeURIComponent(userEmail).replace(/\./g, '_') + '_' + DEVICE_ID;
+      const payload = {
         ...record,
-        email: (currentUser && currentUser.email) || 'guest'
-      });
-    } catch (e) {}
+        email: userEmail,
+        contractVersion: 'v1.0-tr',
+        acceptedTs: Date.now()
+      };
+      await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/consents/' + DEVICE_ID), payload);
+      await fbState.setFn(fbState.refFn(fbState.db, 'faynabiz_v10/contract_records/' + safeKey), payload);
+      addLog('Sözleşme onayı Firebase buluta kaydedildi.');
+    } catch (e) {
+      addLog('Sözleşme bulut kaydı beklemede (yerel kayıt alındı).');
+    }
   }
   if (!currentUser || !currentUser.email) {
     if ($('auth-gate')) $('auth-gate').classList.remove('hidden');
@@ -1558,7 +1581,7 @@ async function acceptConsentAndEnter() {
 function enforceConsentGate() {
   const rec = getConsentRecord();
   if (!rec || rec.accepted !== true) {
-    lockAppByConsent('Uygulamaya giriş yapabilmek için <b>Kullanım, Bildirim ve Konum Sözleşmesi</b>'ni okuyup kabul etmelisiniz.');
+    lockAppByConsent('Uygulamaya giriş yapabilmek için <b>Kullanım, Bildirim ve Konum Sözleşmesi</b>\x27ni okuyup kabul etmelisiniz.');
     return false;
   }
   if ($('consent-gate')) $('consent-gate').classList.add('hidden');
